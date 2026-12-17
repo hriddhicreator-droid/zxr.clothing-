@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZXR.clothing</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
+body{background:#fff;color:#111}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 5%;border-bottom:1px solid #eee;position:sticky;top:0;background:#fff;z-index:10}
+.logo{font-weight:900;font-size:24px}.logo span{color:#888;font-weight:400}
+.hero{text-align:center;padding:50px 20px;background:#111;color:#fff}
+.hero h1{font-size:40px;line-height:1.1}.hero p{color:#ccc;margin:15px 0}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px;padding:20px 4% 60px}
+.card{border:1px solid #eee;border-radius:16px;overflow:hidden}
+.card img{width:100%;height:240px;object-fit:cover}
+.info{padding:12px}.price{font-weight:800;font-size:18px;margin:6px 0}
+.order{width:100%;padding:12px;background:#25D366;color:#fff;border:none;border-radius:30px;font-weight:700;cursor:pointer;font-size:15px}
+.out{width:100%;padding:12px;background:#eee;color:#888;border:none;border-radius:30px;font-weight:700}
+.wa{position:fixed;bottom:20px;right:20px;background:#25D366;color:#fff;width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;text-decoration:none;box-shadow:0 5px 15px rgba(0,0,0,.3);z-index:99}
+footer{text-align:center;padding:30px;background:#f9f9f9;color:#666}
+</style>
+</head>
+<body>
+<header><div class="logo">ZXR<span>.clothing</span></div><a href="https://wa.me/918414956363" style="background:#111;color:#fff;padding:9px 16px;border-radius:30px;text-decoration:none;font-size:14px">WhatsApp</a></header>
+
+<section class="hero"><p style="letter-spacing:3px;font-size:12px">NEW DROP 2026</p><h1>Clean. Minimal.<br>Everyday Wear.</h1><p>Cash on Delivery Available</p></section>
+
+<section class="products" id="shop"></section>
+<a class="wa" href="https://wa.me/918414956363?text=Hi%20ZXR.clothing!%20Mujhe%20order%20karna%20hai">💬</a>
+<footer><b>ZXR.clothing</b><br>WhatsApp: 84149 56363<br>Cash on Delivery • 7-Day Return</footer>
+
+<script>
+let WA="918414956363";
+let products=JSON.parse(localStorage.getItem('zxr_products'))||[
+{name:"Oversized White Tee",cat:"Men T-Shirt",price:499,img:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600",stock:true},
+{name:"Black Baggy Jeans",cat:"Men Jeans",price:999,img:"https://images.unsplash.com/photo-1542272604-787c3835535d?w=600",stock:true},
+{name:"Beige Hoodie",cat:"Unisex Hoodie",price:899,img:"https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=600",stock:true},
+{name:"Denim Jacket",cat:"Unisex Jacket",price:1299,img:"https://images.unsplash.com/photo-1551537482-f2075a1d41f2?w=600",stock:true}
+];
+function save(){localStorage.setItem('zxr_products',JSON.stringify(products));render()}
+function render(){
+let box=document.getElementById('shop');box.innerHTML="";
+products.forEach(p=>{
+let msg=encodeURIComponent("Hi ZXR.clothing! Mujhe ye order karna hai:\n\nProduct: "+p.name+"\nPrice: Rs."+p.price+"\n\nMera Naam:\nAddress:\nSize:");
+box.innerHTML+=`<div class="card"><img src="${p.img}"><div class="info"><h3>${p.name}</h3><p style="color:#777;font-size:13px">${p.cat}</p><div class="price">₹${p.price}</div>${p.stock?`<button class="order" onclick="window.open('https://wa.me/${WA}?text=${msg}')">Order on WhatsApp</button>`:`<button class="out">Out of Stock</button>`}</div></div>`;
+});
+}
+render();
+
+if(location.search.includes('admin')){
+let pass=prompt("Admin Password daalo:");
+if(pass==="zxr123"){
+document.body.innerHTML=`<div style="padding:20px;max-width:500px;margin:auto;font-family:sans-serif"><h2>ZXR Admin Dashboard 👕</h2><p style="color:#666;margin:8px 0 15px">Yaha se product add / out of stock karo</p><input id="n" placeholder="Product Naam" style="width:100%;padding:13px;margin:5px 0;border:1px solid #ddd;border-radius:10px"><input id="c" placeholder="Category - Men Hoodie" style="width:100%;padding:13px;margin:5px 0;border:1px solid #ddd;border-radius:10px"><input id="pr" type="number" placeholder="Price - 899" style="width:100%;padding:13px;margin:5px 0;border:1px solid #ddd;border-radius:10px"><input id="im" placeholder="Photo Link (Image URL)" style="width:100%;padding:13px;margin:5px 0;border:1px solid #ddd;border-radius:10px"><button onclick="addP()" style="width:100%;padding:15px;background:#111;color:#fff;border:none;border-radius:10px;font-weight:700;margin-top:8px">+ Add Product Live Karo</button><h3 style="margin:25px 0 10px">Tumhare Products</h3><div id="list"></div><button onclick="location.href=location.pathname" style="width:100%;padding:13px;margin-top:20px;border:1px solid #111;background:#fff;border-radius:10px">Website Dekho →</button></div>`;
+showList();
+}else{alert("Galat Password!");location.href=location.pathname}
+}
+function addP(){let n=document.getElementById('n').value,c=document.getElementById('c').value,pr=document.getElementById('pr').value,im=document.getElementById('im').value;if(!n||!pr||!im){alert("Naam, Price, Photo bharo!");return}products.push({name:n,cat:c||"ZXR New",price:pr,img:im,stock:true});save();showList();alert("Product Live ho gaya!")}
+function showList(){let l=document.getElementById('list');if(!l)return;l.innerHTML="";products.forEach((p,i)=>{l.innerHTML+=`<div style="display:flex;gap:10px;align-items:center;border:1px solid #eee;padding:10px;border-radius:12px;margin:8px 0"><img src="${p.img}" style="width:55px;height:55px;object-fit:cover;border-radius:8px"><div style="flex:1"><b>${p.name}</b><br>₹${p.price} • ${p.stock?"✅ In Stock":"❌ Out of Stock"}</div><button onclick="toggle(${i})" style="padding:8px">${p.stock?"Out Karo":"In Karo"}</button><button onclick="del(${i})" style="padding:8px">🗑️</button></div>`})}
+function toggle(i){products[i].stock=!products[i].stock;save();showList()}
+function del(i){if(confirm("Delete karu?")){products.splice(i,1);save();showList()}}
+</script>
+</body>
+</html>
