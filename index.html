@@ -8,17 +8,20 @@
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
 body{background:#fff;color:#111}
 header{position:sticky;top:0;background:#fff;display:flex;justify-content:space-between;align-items:center;padding:16px;border-bottom:1px solid #eee;z-index:10}
-.logo{font-size:24px;font-weight:900;letter-spacing:2px}
-.icons{font-size:22px;display:flex;gap:18px;cursor:pointer}
-.cartCount{background:#000;color:#fff;font-size:11px;border-radius:50%;padding:2px 6px;vertical-align:top}
+.logo{font-size:20px;font-weight:900;letter-spacing:1px}
+.icons{display:flex;gap:20px;align-items:center;cursor:pointer}
+.icons svg{width:24px;height:24px;stroke:#111;fill:none;stroke-width:2}
+.bagWrap{position:relative}
+.cartCount{position:absolute;top:-8px;right:-10px;background:#000;color:#fff;font-size:11px;border-radius:50%;padding:2px 6px}
 #searchBox{display:none;padding:12px 16px;background:#f5f5f5}
 #searchBox input{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:16px}
 .hero{background:#000;color:#fff;text-align:center}
-.hero img{width:100%;height:480px;object-fit:cover;opacity:.9}
+.heroImgs{display:flex}
+.heroImgs img{width:50%;height:420px;object-fit:cover;object-position:top}
 .hero h1{font-size:34px;padding:18px 10px 5px;letter-spacing:2px}
 .hero p{color:#ccc;padding-bottom:22px}
-.cats{display:flex;gap:10px;overflow-x:auto;padding:16px}
-.cats button{padding:10px 18px;border:1px solid #111;background:#fff;border-radius:25px;font-weight:bold;white-space:nowrap;cursor:pointer}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:16px}
+.cats button{padding:9px 14px;border:1px solid #111;background:#fff;border-radius:25px;font-weight:bold;white-space:nowrap;cursor:pointer;font-size:13px}
 .cats button.active{background:#111;color:#fff}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 16px 30px}
 .card img{width:100%;height:220px;object-fit:cover;border-radius:10px;background:#eee}
@@ -36,17 +39,20 @@ footer{background:#111;color:#fff;text-align:center;padding:25px}
 </head>
 <body>
 <header>
-<div class="logo">ZXR</div>
+<div class="logo">ZXR CLOTHING</div>
 <div class="icons">
-<span onclick="toggleSearch()">🔍</span>
-<span onclick="toggleCart()">🛍️<span class="cartCount" id="count">0</span></span>
+<span onclick="toggleSearch()"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg></span>
+<span class="bagWrap" onclick="toggleCart()"><svg viewBox="0 0 24 24"><path d="M6 8h15l-1.5 12h-12z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="cartCount" id="count">0</span></span>
 </div>
 </header>
 
 <div id="searchBox"><input id="search" placeholder="Search product..." oninput="showProducts()"></div>
 
 <section class="hero">
-<img src="https://images.unsplash.com/photo-1523398002811-999ca8dec234?w=1200&auto=format&fit=crop">
+<div class="heroImgs">
+<img src="https://images.unsplash.com/photo-1552374196-c4e7ffc6e126?w=800&auto=format&fit=crop">
+<img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=800&auto=format&fit=crop">
+</div>
 <h1>STREETWEAR<br>REDEFINED</h1>
 <p>New Collection Coming Soon</p>
 </section>
@@ -63,7 +69,7 @@ footer{background:#111;color:#fff;text-align:center;padding:25px}
 
 <div id="cart">
 <span class="close" onclick="toggleCart()">✕</span>
-<h2>Your Bag 🛍️</h2>
+<h2>Your Bag</h2>
 <div id="cartItems"></div>
 <h3 style="margin-top:16px">Total: ₹<span id="total">0</span></h3>
 <button class="order" onclick="orderWhatsApp()">Order on WhatsApp</button>
@@ -72,44 +78,22 @@ footer{background:#111;color:#fff;text-align:center;padding:25px}
 <footer>ZXR Clothing<br><small>Streetwear for Everyone</small></footer>
 
 <script>
-// Yaha baad me tumhare asli product aayenge
 const products = [];
-
 let category = "All";
 let cart = JSON.parse(localStorage.getItem("zxrCart") || "[]");
-
-function setCat(c, btn){
-  category = c;
-  document.querySelectorAll(".cats button").forEach(b=>b.classList.remove("active"));
-  btn.classList.add("active");
-  showProducts();
-}
-function toggleSearch(){
-  let s=document.getElementById("searchBox");
-  s.style.display = s.style.display=="block" ? "none" : "block";
-  document.getElementById("search").focus();
-}
-function toggleCart(){ document.getElementById("cart").classList.toggle("open"); showCart(); }
-
+function setCat(c, btn){category=c;document.querySelectorAll(".cats button").forEach(b=>b.classList.remove("active"));btn.classList.add("active");showProducts();}
+function toggleSearch(){let s=document.getElementById("searchBox");s.style.display=s.style.display=="block"?"none":"block";document.getElementById("search").focus();}
+function toggleCart(){document.getElementById("cart").classList.toggle("open");showCart();}
 function showProducts(){
   let q=document.getElementById("search").value.toLowerCase();
   let list=products.filter(p=>(category=="All"||p.category==category)&&p.name.toLowerCase().includes(q));
   let grid=document.getElementById("grid");
-  if(list.length==0){
-    grid.innerHTML='<div class="empty"><h2>Coming Soon 🔥</h2><p>Is section me jald hi naye product aayenge.</p></div>';
-    return;
-  }
-  grid.innerHTML=list.map((p,i)=>`
-    <div class="card">
-      <img src="${p.img}">
-      <h3>${p.name}</h3>
-      <div class="price">₹${p.price}</div>
-      <button class="add" onclick="addToCart(${products.indexOf(p)})">Add to Bag</button>
-    </div>`).join("");
+  if(list.length==0){grid.innerHTML='<div class="empty"><h2>Coming Soon 🔥</h2><p>Is section me jald hi naye product aayenge.</p></div>';return;}
+  grid.innerHTML=list.map(p=>`<div class="card"><img src="${p.img}"><h3>${p.name}</h3><div class="price">₹${p.price}</div><button class="add" onclick="addToCart(${products.indexOf(p)})">Add to Bag</button></div>`).join("");
 }
-function addToCart(i){ cart.push(products[i]); saveCart(); alert("Bag me add ho gaya 🛍️"); }
-function removeItem(i){ cart.splice(i,1); saveCart(); showCart(); }
-function saveCart(){ localStorage.setItem("zxrCart",JSON.stringify(cart)); document.getElementById("count").innerText=cart.length; }
+function addToCart(i){cart.push(products[i]);saveCart();alert("Bag me add ho gaya");}
+function removeItem(i){cart.splice(i,1);saveCart();showCart();}
+function saveCart(){localStorage.setItem("zxrCart",JSON.stringify(cart));document.getElementById("count").innerText=cart.length;}
 function showCart(){
   let box=document.getElementById("cartItems");
   box.innerHTML=cart.length?cart.map((p,i)=>`<div class="cartItem"><span>${p.name}<br>₹${p.price}</span><span onclick="removeItem(${i})">🗑️</span></div>`).join(""):"<p style='padding:20px 0'>Bag khali hai</p>";
@@ -117,10 +101,10 @@ function showCart(){
 }
 function orderWhatsApp(){
   if(!cart.length){alert("Pehle bag me product add karo");return;}
-  let msg="Hello ZXR, mujhe order karna hai:%0A"+cart.map(p=>"- "+p.name+" ₹"+p.price).join("%0A");
+  let msg="Hello ZXR Clothing, mujhe order karna hai:%0A"+cart.map(p=>"- "+p.name+" ₹"+p.price).join("%0A");
   window.open("https://wa.me/?text="+msg);
 }
-saveCart(); showProducts();
+saveCart();showProducts();
 </script>
 </body>
-</html>
+                                              </html>
