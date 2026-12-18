@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZXR Clothing Admin</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f5f5f5;padding:18px}
+.box{background:#fff;padding:20px;border-radius:14px;max-width:520px;margin:auto}
+h1{margin:0 0 5px} p{color:#666}
+label{font-weight:bold;display:block;margin-top:16px}
+input,select{width:100%;padding:13px;margin-top:7px;border:1px solid #ccc;border-radius:9px;font-size:16px}
+button{width:100%;padding:15px;margin-top:20px;border:0;border-radius:9px;background:#111;color:#fff;font-size:16px;font-weight:bold}
+#preview{width:100%;margin-top:12px;border-radius:10px;display:none}
+#msg{text-align:center;font-weight:bold;margin-top:15px}
+.item{display:flex;gap:12px;align-items:center;border-top:1px solid #eee;padding:12px 0}
+.item img{width:60px;height:60px;object-fit:cover;border-radius:8px}
+.item button{width:auto;margin:0 0 0 auto;padding:9px 12px;background:#d33}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>ZXR CLOTHING</h1>
+<p>Admin Dashboard - Product Add Karo</p>
+
+<label>GitHub Token (sirf pehli baar)</label>
+<input id="token" type="password" placeholder="Token yaha paste karo">
+<button onclick="saveToken()" style="background:#444">Token Save Karo</button>
+
+<label>Product Ka Naam</label>
+<input id="name" placeholder="Jaise: Black Oversized T-Shirt">
+
+<label>Price ₹</label>
+<input id="price" type="number" placeholder="Jaise: 799">
+
+<label>Category</label>
+<select id="category">
+<option>T-Shirt</option>
+<option>Shirt</option>
+<option>Jeans</option>
+<option>Accessories</option>
+</select>
+
+<label>Product Photo (Gallery Se)</label>
+<input id="photo" type="file" accept="image/*" onchange="showPreview()">
+<img id="preview">
+
+<button id="addBtn" onclick="addProduct()">Product Add Karo</button>
+<div id="msg"></div>
+
+<h2 style="margin-top:30px">Mere Products</h2>
+<div id="list">Loading...</div>
+</div>
+
+<script>
+const owner="hriddhicreator-droid";
+const repo="zxr.clothing-";
+const api="https://api.github.com/repos/"+owner+"/"+repo+"/contents/";
+let token=localStorage.getItem("zxrToken")||"";
+if(token)document.getElementById("token").value=token;
+
+function saveToken(){
+  token=document.getElementById("token").value.trim();
+  localStorage.setItem("zxrToken",token);
+  alert("Token save ho gaya");
+  loadProducts();
+}
+function headers(){return {"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json","Content-Type":"application/json"};}
+function showPreview(){
+  let f=document.getElementById("photo").files[0];
+  if(!f)return;
+  let img=document.getElementById("preview");
+  img.src=URL.createObjectURL(f); img.style.display="block";
+}
+async function getProducts(){
+  let r=await fetch(api+"products.json?ref=main",{headers:headers()});
+  if(!r.ok)throw new Error("products.json nahi mila");
+  let d=await r.json();
+  let text=decodeURIComponent(escape(atob(d.content.replace(/\n/g,""))));
+  return {list:JSON.parse(text||"[]"),sha:d.sha};
+}
+async function saveProducts(list,sha){
+  let content=btoa(unescape(encodeURIComponent(JSON.stringify(list,null,2))));
+  let r=await fetch(api+"products.json",{method:"PUT",headers:headers(),body:JSON.stringify({message:"Update products",content:content,sha:sha,branch:"main"})});
+  if(!r.ok)throw new Error("Save nahi hua, token check karo");
+}
+function photoToBase64(file){
+  return new Promise((resolve,reject)=>{
+    let img=new Image();
+    img.onload=()=>{
+      let scale=Math.min(1,1000/img.width);
+      let c=document.createElement("canvas");
+      c.width=img.width*scale; c.height=img.height*scale;
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      resolve(c.toDataURL("image/jpeg",0.82).split(",")[1]);
+    };
+    img.onerror=reject;
+    img.src=URL.createObjectURL(file);
+  });
+}
+async function addProduct(){
+  let msg=document.getElementById("msg");
+  let btn=document.getElementById("addBtn");
+  try{
+    if(!token){alert("Pehle token save karo");return;}
+    let name=document.getElementById("name").value.trim();
+    let price=Number(document.getElementById("price").value);
+    let category=document.getElementById("category").value;
+    let file=document.getElementById("photo").files[0];
+    if(!name||!price||!file){alert("Naam, price aur photo teeno zaruri hai");return;}
+    btn.disabled=true; msg.innerText="Photo upload ho rahi hai, ruko...";
+    let fileName="images/"+Date.now()+".jpg";
+    let base64=await photoToBase64(file);
+    let up=await fetch(api+fileName,{method:"PUT",headers:headers(),body:JSON.stringify({message:"Add product photo",content:base64,branch:"main"})});
+    if(!up.ok)throw new Error("Photo upload nahi hui, token check karo");
+    msg.innerText="Product save ho raha hai...";
+    let data=await getProducts();
+    data.list.unshift({name:name,price:price,category:category,img:fileName});
+    await saveProducts(data.list,data.sha);
+    msg.innerText="✅ Product add ho gaya! 1-2 minute me website pe dikhega.";
+    document.getElementById("name").value="";
+    document.getElementById("price").value="";
+    document.getElementById("photo").value="";
+    document.getElementById("preview").style.display="none";
+    loadProducts();
+  }catch(e){msg.innerText="❌ "+e.message;}
+  btn.disabled=false;
+}
+async function deleteProduct(i){
+  if(!confirm("Ye product delete kar du?"))return;
+  try{
+    let data=await getProducts();
+    data.list.splice(i,1);
+    await saveProducts(data.list,data.sha);
+    loadProducts();
+  }catch(e){alert(e.message);}
+}
+async function loadProducts(){
+  let box=document.getElementById("list");
+  if(!token){box.innerText="Pehle token save karo";return;}
+  try{
+    let data=await getProducts();
+    box.innerHTML=data.list.length?data.list.map((p,i)=>'<div class="item"><img src="'+p.img+'"><div><b>'+p.name+'</b><br>₹'+p.price+' | '+p.category+'</div><button onclick="deleteProduct('+i+')">Delete</button></div>').join(""):"Abhi koi product nahi hai";
+  }catch(e){box.innerText=e.message;}
+}
+loadProducts();
+</script>
+</body>
+</html>
