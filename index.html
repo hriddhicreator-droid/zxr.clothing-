@@ -15,7 +15,6 @@ header h1{font-size:23px;letter-spacing:1px}
 .hero img{width:100%;height:310px;object-fit:cover;object-position:top;display:block}
 .black{background:#000;color:#fff;text-align:center;padding:40px 20px}
 .black h2{font-size:37px;letter-spacing:1px;line-height:1.25}
-.black p{color:#eee;margin-top:14px;font-size:18px}
 .cats{display:flex;gap:10px;overflow-x:auto;padding:20px 14px 8px;scrollbar-width:none}
 .cats::-webkit-scrollbar{display:none}
 .cats button{width:auto;white-space:nowrap;padding:12px 24px;border-radius:30px;background:#fff;color:#111;border:1.5px solid #111;font-size:17px}
@@ -43,16 +42,20 @@ footer b{color:#fff;letter-spacing:3px}
 .detail img.main{width:100%;max-height:520px;object-fit:cover;border-radius:16px}
 .back{width:auto;background:#fff;color:#111;border:1px solid #111;margin-bottom:14px;padding:10px 18px}
 .formbox{max-width:520px;margin:auto;padding:20px}
-.formbox label{font-size:14px;color:#555;font-weight:bold}
+.formbox label,.admin label{font-size:14px;color:#555;font-weight:bold}
 .summary{background:#f7f7f7;padding:14px;border-radius:12px;margin:14px 0;line-height:1.6}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.stat{background:#111;color:#fff;border-radius:14px;padding:16px}
+.stat small{color:#ccc}.stat h3{font-size:24px;margin-top:6px}
 </style></head><body>
 <div id="app"></div>
 <script>
 const OWNER="hriddhicreator-droid",REPO="zxr.clothing-",PASS="zxr123",WA="918414956363";
 const CATS=["T-Shirt","Shirt","Jeans","Hoodie","Accessories"];
-let filter="T-Shirt",query="",cart=[],products=[],orderItems=[];
+let filter="T-Shirt",query="",cart=[],products=[],sales=[],orderItems=[];
 async function load(){
  try{let r=await fetch("products.json?t="+Date.now());if(r.ok)products=await r.json();}catch(e){}
+ try{let r=await fetch("sales.json?t="+Date.now());if(r.ok)sales=await r.json();}catch(e){}
  if(location.search.includes("admin")){admin();return;}
  let pid=new URLSearchParams(location.search).get("product");
  if(pid!==null && products[pid]){showProduct(+pid);return;}
@@ -83,11 +86,9 @@ function shop(){
  <footer><b>ZXR CLOTHING</b><br><br>WhatsApp us to order<br>8414956363</footer>`;
 }
 function showProduct(i){
- let p=products[i];if(!p)return shop();
- window.scrollTo(0,0);
+ let p=products[i];if(!p)return shop();window.scrollTo(0,0);
  document.getElementById("app").innerHTML=headerHTML()+`
- <div class="detail">
-  <button class="back" onclick="shop()">← Back</button>
+ <div class="detail"><button class="back" onclick="shop()">← Back</button>
   <div style="position:relative"><img class="main" src="${p.img}">
   <button class="sharebtn" onclick="shareProduct(${i})">↗</button></div>
   <h2 style="margin-top:16px">${p.name}</h2><p style="color:#777;margin:6px 0">${p.cat}</p>
@@ -96,17 +97,15 @@ function showProduct(i){
   ${p.stock?`<button onclick="addCart('${p.name.replace(/'/g,"")}',${p.price})">Add to Bag</button>
   <button class="wa" onclick="orderOne('${p.name.replace(/'/g,"")}',${p.price})">Order Now</button>
   <button style="background:#fff;color:#111;border:1px solid #111;margin-top:8px" onclick="shareProduct(${i})">Share Product</button>`:`<button disabled>Out of Stock</button>`}
- </div>
- <footer><b>ZXR CLOTHING</b><br><br>WhatsApp us to order<br>8414956363</footer>`;
+ </div><footer><b>ZXR CLOTHING</b><br><br>WhatsApp us to order<br>8414956363</footer>`;
 }
 async function shareProduct(i){
- let p=products[i];
- let url=location.origin+location.pathname+"?product="+i;
+ let p=products[i],url=location.origin+location.pathname+"?product="+i;
  let text=p.name+" - Rs."+p.price+"\nZXR CLOTHING\n"+url;
  if(navigator.share){try{await navigator.share({title:p.name,text:text,url:url});}catch(e){}}
  else{await navigator.clipboard.writeText(text);alert("Product link copied. Now paste and share it.");}
 }
-function addCart(n,p){cart.push({n,p});alert(n+" added to bag");if(document.querySelector(".detail"))showProduct(products.findIndex(x=>x.name===n));else shop();}
+function addCart(n,p){cart.push({n,p});alert(n+" added to bag");shop();}
 function orderOne(n,p){orderItems=[{n,p}];showOrderForm();}
 function showCart(){
  if(!document.getElementById("cartbox"))shop();
@@ -119,11 +118,9 @@ function showCart(){
 }
 function orderCart(){orderItems=[...cart];showOrderForm();}
 function showOrderForm(){
- window.scrollTo(0,0);
- let total=orderItems.reduce((s,i)=>s+i.p,0);
+ window.scrollTo(0,0);let total=orderItems.reduce((s,i)=>s+i.p,0);
  document.getElementById("app").innerHTML=headerHTML()+`
- <div class="formbox">
-  <button class="back" onclick="shop()">← Back</button>
+ <div class="formbox"><button class="back" onclick="shop()">← Back</button>
   <h2>Delivery Details</h2>
   <div class="summary"><b>Your Order:</b><br>${orderItems.map(i=>i.n+" - Rs."+i.p).join("<br>")}<br><b>Total: Rs.${total}</b></div>
   <label>Customer Name *</label><input id="cname" placeholder="Full name">
@@ -134,43 +131,86 @@ function showOrderForm(){
   <label>City *</label><input id="ccity" placeholder="City">
   <label>State *</label><input id="cstate" placeholder="State">
   <label>Phone Number *</label><input id="cphone" type="tel" placeholder="10 digit mobile number">
-  <button class="wa" onclick="sendOrder()">Order on WhatsApp</button>
- </div>`;
+  <button class="wa" onclick="sendOrder()">Order on WhatsApp</button></div>`;
 }
 function sendOrder(){
  let v=id=>document.getElementById(id).value.trim();
  if(!v("cname")||!v("chouse")||!v("caddress")||!v("cpin")||!v("ccity")||!v("cstate")||!v("cphone")){alert("Please fill all required details");return;}
  let total=orderItems.reduce((s,i)=>s+i.p,0);
- let msg="Hi ZXR CLOTHING! I want to order:\n\n"+orderItems.map(i=>i.n+" - Rs."+i.p).join("\n")+
- "\n\nTotal: Rs."+total+
- "\n\n--- Customer Details ---"+
- "\nName: "+v("cname")+
- "\nHouse No.: "+v("chouse")+
- "\nAddress: "+v("caddress")+
- (v("clandmark")?"\nLandmark: "+v("clandmark"):"")+
- "\nPincode: "+v("cpin")+
- "\nCity: "+v("ccity")+
- "\nState: "+v("cstate")+
- "\nPhone: "+v("cphone");
+ let msg="Hi ZXR CLOTHING! I want to order:\n\n"+orderItems.map(i=>i.n+" - Rs."+i.p).join("\n")+"\n\nTotal: Rs."+total+
+ "\n\n--- Customer Details ---\nName: "+v("cname")+"\nHouse No.: "+v("chouse")+"\nAddress: "+v("caddress")+
+ (v("clandmark")?"\nLandmark: "+v("clandmark"):"")+"\nPincode: "+v("cpin")+"\nCity: "+v("ccity")+"\nState: "+v("cstate")+"\nPhone: "+v("cphone");
  open("https://wa.me/"+WA+"?text="+encodeURIComponent(msg));
 }
 function admin(){
  if(prompt("Enter Admin Password:")!==PASS){alert("Wrong Password!");location.href=location.pathname;return;}
+ let today=new Date().toISOString().slice(0,10);
  document.getElementById("app").innerHTML=`
- <div class="admin"><h2>ZXR CLOTHING Admin</h2><p style="color:#666;margin:8px 0">Add products here, customers will see them</p>
+ <div class="admin"><h2>ZXR CLOTHING Admin</h2>
  <input id="token" type="password" placeholder="Paste GitHub Token here" value="${localStorage.getItem("zxr_token")||""}">
- <button onclick="saveToken()">Save Token</button><hr style="margin:18px 0">
+ <button onclick="saveToken()">Save Token</button>
+ <hr style="margin:22px 0"><h2>📊 Sales Dashboard</h2><div id="dashboard"></div>
+ <label>From Date</label><input id="fromdate" type="date">
+ <label>To Date</label><input id="todate" type="date">
+ <button onclick="showSales()">Show Sales</button>
+ <div id="rangeresult" class="summary" style="display:none"></div>
+ <h3 style="margin-top:20px">Add a Sale</h3>
+ <p style="color:#666;margin:6px 0">Order pakka hone par yahan add karo</p>
+ <input id="sname" placeholder="Product Name - ex: Star Jeans Chain">
+ <input id="sprice" type="number" placeholder="Amount - ex: 299">
+ <input id="sdate" type="date" value="${today}">
+ <button id="salebtn" onclick="addSale()">+ Add Sale</button>
+ <p id="smsg" style="margin:12px 0;color:#555"></p>
+ <h3>All Sales:</h3><div id="salelist"></div>
+ <hr style="margin:22px 0"><h2>Add Product</h2>
  <input id="pname" placeholder="Product Name - ex: Black Hoodie">
  <select id="pcat"><option>T-Shirt</option><option>Shirt</option><option>Jeans</option><option>Hoodie</option><option>Accessories</option></select>
  <input id="pprice" type="number" placeholder="Price - ex: 899">
- <label style="font-size:14px;color:#555">Choose product photo:</label>
- <input id="pimg" type="file" accept="image/*">
+ <label>Choose product photo:</label><input id="pimg" type="file" accept="image/*">
  <button id="addbtn" onclick="addProduct()">+ Add Product</button>
  <p id="msg" style="margin:12px 0;color:#555"></p>
  <h3>Your Products:</h3><div id="list"></div>
  <button style="background:#fff;color:#111;border:1px solid #111;margin-top:18px" onclick="location.href=location.pathname">View Website</button></div>`;
- showList();
+ showList();showSales();
 }
+function totalOf(list){return list.reduce((s,x)=>s+Number(x.price),0);}
+function showSales(){
+ let now=new Date(),today=now.toISOString().slice(0,10);
+ let weekAgo=new Date(now-6*864e5).toISOString().slice(0,10);
+ let monthStart=today.slice(0,8)+"01";
+ let t=sales.filter(s=>s.date===today),w=sales.filter(s=>s.date>=weekAgo&&s.date<=today),m=sales.filter(s=>s.date>=monthStart&&s.date<=today);
+ document.getElementById("dashboard").innerHTML=`<div class="stats">
+ <div class="stat"><small>Today Revenue</small><h3>Rs.${totalOf(t)}</h3><small>${t.length} orders</small></div>
+ <div class="stat"><small>Last 7 Days</small><h3>Rs.${totalOf(w)}</h3><small>${w.length} orders</small></div>
+ <div class="stat"><small>This Month</small><h3>Rs.${totalOf(m)}</h3><small>${m.length} orders</small></div>
+ <div class="stat"><small>Total Revenue</small><h3>Rs.${totalOf(sales)}</h3><small>${sales.length} orders</small></div></div>`;
+ let f=document.getElementById("fromdate").value,to=document.getElementById("todate").value;
+ if(f&&to){
+  let r=sales.filter(s=>s.date>=f&&s.date<=to),box=document.getElementById("rangeresult");
+  box.style.display="block";box.innerHTML=`<b>${f} to ${to}</b><br>Revenue: <b>Rs.${totalOf(r)}</b><br>Orders: ${r.length}`;
+ }
+ document.getElementById("salelist").innerHTML=sales.length?[...sales].reverse().map((s,i)=>`
+ <div class="row"><div style="flex:1"><b>${s.name}</b><br>Rs.${s.price} - ${s.date}</div>
+ <button style="background:#c00" onclick="delSale(${sales.length-1-i})">X</button></div>`).join(""):"<p style='color:#777;margin:10px 0'>No sales yet.</p>";
+}
+async function saveSales(){
+ let sha=null;
+ try{sha=(await gh("sales.json","GET")).sha;}catch(e){if(!String(e).includes("404"))throw e;}
+ let content=btoa(unescape(encodeURIComponent(JSON.stringify(sales,null,2))));
+ await gh("sales.json","PUT",{message:"Update sales",content:content,sha:sha||undefined});
+}
+async function addSale(){
+ try{
+  let n=sname.value.trim(),p=sprice.value,d=sdate.value;
+  if(!n||!p||!d){alert("Product, Amount aur Date bharo");return;}
+  salebtn.disabled=true;smsg.innerText="Saving...";
+  sales.push({name:n,price:Number(p),date:d});
+  await saveSales();showSales();smsg.innerText="Sale add ho gayi!";
+  sname.value=sprice.value="";
+ }catch(e){smsg.innerText="Error: "+e;}
+ salebtn.disabled=false;
+}
+async function delSale(i){if(!confirm("Delete this sale?"))return;try{sales.splice(i,1);await saveSales();showSales();}catch(e){alert("Error: "+e);}}
 function saveToken(){localStorage.setItem("zxr_token",document.getElementById("token").value.trim());msg("Token saved");}
 function msg(t){document.getElementById("msg").innerText=t;}
 function showList(){
@@ -203,13 +243,13 @@ async function addProduct(){
   let path="images/"+Date.now()+"-"+f.name.replace(/[^a-zA-Z0-9.]/g,"_");
   await gh(path,"PUT",{message:"Add product photo",content:data});
   products.unshift({name:n,cat:c,price:Number(pr),img:path,stock:true});
-  msg("Saving product...");
-  await saveProducts();showList();msg("Done! It will show on website in 1-2 minutes");
+  msg("Saving product...");await saveProducts();showList();
+  msg("Done! It will show on website in 1-2 minutes");
   pname.value=pprice.value=pimg.value="";
  }catch(e){msg("Error: "+e);}
  addbtn.disabled=false;
 }
-async function toggleStock(i){try{msg("Saving...");products[i].stock=!products[i].stock;await saveProducts();showList();msg("Done! It will show in 1-2 minutes");}catch(e){msg("Error: "+e);}}
+async function toggleStock(i){try{msg("Saving...");products[i].stock=!products[i].stock;await saveProducts();showList();msg("Done!");}catch(e){msg("Error: "+e);}}
 async function del(i){if(!confirm("Delete this product?"))return;try{msg("Deleting...");products.splice(i,1);await saveProducts();showList();msg("Deleted");}catch(e){msg("Error: "+e);}}
 load();
 </script></body></html>
