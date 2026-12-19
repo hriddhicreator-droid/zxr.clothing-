@@ -1,5 +1,12 @@
 [
   {
+    "name": "𝗦𝘄𝗼𝗿𝗱 𝗖𝗿𝗼𝘀𝘀 𝗝𝗲𝗮𝗻𝘀 𝗖𝗵𝗮𝗶𝗻!",
+    "cat": "Accessories",
+    "price": 299,
+    "img": "images/1797669518488-IMG_20261219_140436.jpg",
+    "stock": true
+  },
+  {
     "name": "𝗦𝗽𝗶𝗱𝗲𝗿 𝗰𝗿𝗼𝘀𝘀 𝗷𝗲𝗮𝗻𝘀 𝗰𝗵𝗮𝗶𝗻!",
     "cat": "Accessories",
     "price": 299,
