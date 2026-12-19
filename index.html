@@ -57,7 +57,7 @@ function shop(){
  </div></header>
  <div id="searchbox" style="display:${query?"block":"none"}"><input id="sinput" placeholder="Product search karo... ex: Hoodie" value="${query}" oninput="query=this.value;shop();let i=document.getElementById('sinput');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></div>
  <div class="hero"><img src="https://images.unsplash.com/photo-1520975954732-35dd22299614?w=1000"></div>
- <div class="black"><h2>STREETWEAR<br>REDEFINED</h2><p>New Collection Coming Soon</p></div>
+ <div class="black"><h2>STREETWEAR<br>REDEFINED</h2></div>
  <div class="cats">${CATS.map(c=>`<button class="${c===filter&&!query?"on":""}" onclick="filter='${c}';query='';shop()">${c}</button>`).join("")}</div>
  <div class="grid">${list.length?list.map(p=>`
   <div class="card" style="opacity:${p.stock?1:.55}">
@@ -65,7 +65,7 @@ function shop(){
    <div class="price">Rs.${p.price}</div>
    ${p.stock?`<button onclick="addCart('${p.name.replace(/'/g,"")}',${p.price})">Add to Bag</button>
    <button class="wa" onclick="orderOne('${p.name.replace(/'/g,"")}',${p.price})">Order on WhatsApp</button>`:`<button disabled>Out of Stock</button>`}
-   </div></div>`).join(""):`<div class="empty">Coming Soon 🔥</div>`}</div>
+   </div></div>`).join(""):`<div class="empty">Abhi is category me product nahi hai</div>`}</div>
  <footer><b>ZXR CLOTHING</b><br><br>Order ke liye WhatsApp karo<br>8414956363</footer>
  <div id="cartbox" onclick="if(event.target===this)this.style.display='none'"><div id="cartin"></div></div>`;
 }
