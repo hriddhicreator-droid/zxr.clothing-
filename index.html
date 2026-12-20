@@ -51,8 +51,8 @@ footer b{color:#fff;letter-spacing:3px}
 <div id="app"></div>
 <script>
 const OWNER="hriddhicreator-droid",REPO="zxr.clothing-",PASS="zxr123",WA="918414956363";
-const CATS=["T-Shirt","Shirt","Jeans","Hoodie","Accessories"];
-let filter="T-Shirt",query="",cart=[],products=[],sales=[],orderItems=[];
+const CATS=["Thrifted","T-Shirt","Shirt","Jeans","Hoodie","Accessories"];
+let filter="Thrifted",query="",cart=[],products=[],sales=[],orderItems=[];
 async function load(){
  try{let r=await fetch("products.json?t="+Date.now());if(r.ok)products=await r.json();}catch(e){}
  try{let r=await fetch("sales.json?t="+Date.now());if(r.ok)sales=await r.json();}catch(e){}
@@ -164,7 +164,7 @@ function admin(){
  <h3>All Sales:</h3><div id="salelist"></div>
  <hr style="margin:22px 0"><h2>Add Product</h2>
  <input id="pname" placeholder="Product Name - ex: Black Hoodie">
- <select id="pcat"><option>T-Shirt</option><option>Shirt</option><option>Jeans</option><option>Hoodie</option><option>Accessories</option></select>
+ <select id="pcat"><option>Thrifted</option><option>T-Shirt</option><option>Shirt</option><option>Jeans</option><option>Hoodie</option><option>Accessories</option></select>
  <input id="pprice" type="number" placeholder="Price - ex: 899">
  <label>Choose product photo:</label><input id="pimg" type="file" accept="image/*">
  <button id="addbtn" onclick="addProduct()">+ Add Product</button>
