@@ -1,5 +1,13 @@
 [
   {
+    "name": "Black Henley Full Sleeve T shirt",
+    "cat": "T-Shirt",
+    "price": 450,
+    "img": "images/1798009052558-nkifb-IMG_20261223_WA0879.jpg",
+    "img2": "images/1798009066636-s5dky-IMG_20261223_WA5066.jpg",
+    "stock": true
+  },
+  {
     "name": "Black Baggy Winter Track Pant",
     "cat": "Jeans",
     "price": 559,
