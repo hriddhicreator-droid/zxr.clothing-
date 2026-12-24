@@ -1,5 +1,13 @@
 [
   {
+    "name": "Black Beige Panel Wide Leg Track Pant",
+    "cat": "Track Pant",
+    "price": 699,
+    "img": "images/1798134223049-7yvjb-IMG_20261224_230944.jpg",
+    "img2": "images/1798134231767-di8x7-IMG_20261224_230959.jpg",
+    "stock": true
+  },
+  {
     "name": "Black Full Sleeve Henley T shirt",
     "cat": "T-Shirt",
     "price": 450,
