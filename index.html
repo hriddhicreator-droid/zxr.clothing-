@@ -39,10 +39,13 @@ header h1{font-size:21px;letter-spacing:2px;font-weight:900}
 .card{cursor:pointer;position:relative}
 .card img{width:100%;height:210px;object-fit:cover;display:block;background:#e7e7e7}
 .sharebtn{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;background:#fff;color:#000;padding:0;font-size:16px;border:1px solid #ddd;z-index:2}
+.offbadge{position:absolute;top:8px;left:8px;background:#111;color:#d4af37;font-size:10px;font-weight:bold;letter-spacing:1px;padding:5px 8px;z-index:2}
 .info{padding:10px 2px;text-align:center}
 .info h3{font-size:13px;text-transform:uppercase}
 .info p{color:#888;font-size:10px;margin:3px 0;letter-spacing:2px;text-transform:uppercase}
 .price{font-weight:bold;font-size:14px;margin:4px 0 8px}
+.price s{color:#999;font-weight:normal;font-size:12px;margin-right:5px}
+.price .off{color:#0b6b2f;font-size:11px;margin-left:5px}
 button{width:100%;padding:11px;border:0;border-radius:4px;background:#000;color:#fff;font-weight:bold;cursor:pointer;letter-spacing:1px;text-transform:uppercase;font-size:11px}
 button.wa{margin-top:6px;background:#111;border:1px solid #d4af37}
 .card button:not(.sharebtn):not(.wa){background:#fff;color:#000;border:1.5px solid #000}
@@ -94,6 +97,11 @@ async function load(){
  if(pid!==null && products[pid]){showProduct(+pid);return;}
  shop();
 }
+function offPct(p){return p.mrp&&p.mrp>p.price?Math.round((p.mrp-p.price)/p.mrp*100):0;}
+function priceHTML(p,big){
+ let off=offPct(p);
+ return `<div class="price" ${big?'style="font-size:26px"':''}>${off?`<s>₹${p.mrp}</s>`:""}₹${p.price}${off?`<span class="off">${off}% OFF</span>`:""}</div>`;
+}
 function openSearch(){shop();setTimeout(()=>{let b=document.getElementById('searchbox');b.style.display='block';document.getElementById('sinput').focus();window.scrollTo(0,0)},50)}
 function headerHTML(){
  return `<div class="xmasbar">MERRY CHRISTMAS &nbsp;•&nbsp; CODE ZXRXMAS30 &nbsp;•&nbsp; ₹30 OFF</div>
@@ -123,9 +131,10 @@ function shop(){
  <div class="cats">${CATS.map(c=>`<button class="${c===filter&&!query?"on":""}" onclick="filter='${c}';query='';shop()">${c}</button>`).join("")}</div>
  <div class="grid">${list.length?list.map(p=>`
   <div class="card" style="opacity:${p.stock?1:.55}" onclick="showProduct(${p.i})">
+   ${offPct(p)?`<div class="offbadge">${offPct(p)}% OFF</div>`:""}
    <button class="sharebtn" onclick="event.stopPropagation();shareProduct(${p.i})">↗</button>
    <img src="${p.img}"><div class="info"><h3>${p.name}</h3><p>${p.cat}</p>
-   <div class="price">₹${p.price}</div>
+   ${priceHTML(p)}
    ${p.stock?`<button onclick="event.stopPropagation();addCart('${p.name.replace(/'/g,"")}',${p.price})">Add to Bag</button>
    <button class="wa" onclick="event.stopPropagation();orderOne('${p.name.replace(/'/g,"")}',${p.price})">Order Now</button>`:`<button disabled>Out of Stock</button>`}
    </div></div>`).join(""):`<div class="empty">Coming Soon</div>`}</div>
@@ -136,11 +145,11 @@ function showProduct(i){
  let p=products[i];if(!p)return shop();window.scrollTo(0,0);
  document.getElementById("app").innerHTML=headerHTML()+`
  <div class="detail"><button class="back" onclick="shop()">← Back</button>
-  <div style="position:relative"><img class="main" src="${p.img}">
+  <div style="position:relative">${offPct(p)?`<div class="offbadge">${offPct(p)}% OFF</div>`:""}<img class="main" src="${p.img}">
   <button class="sharebtn" onclick="shareProduct(${i})">↗</button></div>
   ${p.img2?`<img class="main" src="${p.img2}" style="margin-top:12px">`:""}
   <h2 style="margin-top:16px">${p.name}</h2><p style="color:#777;margin:6px 0;letter-spacing:2px;text-transform:uppercase;font-size:12px">${p.cat}</p>
-  <div class="price" style="font-size:26px">₹${p.price}</div>
+  ${priceHTML(p,true)}
   <p style="color:${p.stock?"green":"red"};margin:8px 0;font-weight:bold">${p.stock?"In Stock - COD Available":"Out of Stock"}</p>
   ${p.stock?`<button onclick="addCart('${p.name.replace(/'/g,"")}',${p.price})">Add to Bag</button>
   <button class="wa" onclick="orderOne('${p.name.replace(/'/g,"")}',${p.price})">Order Now</button>
@@ -149,7 +158,7 @@ function showProduct(i){
 }
 async function shareProduct(i){
  let p=products[i],url=location.origin+location.pathname+"?product="+i;
- let text=p.name+" - Rs."+p.price+"\nZXR CLOTHING\n"+url;
+ let text=p.name+" - Rs."+p.price+(offPct(p)?" (MRP Rs."+p.mrp+", "+offPct(p)+"% OFF)":"")+"\nZXR CLOTHING\n"+url;
  if(navigator.share){try{await navigator.share({title:p.name,text:text,url:url});}catch(e){}}
  else{await navigator.clipboard.writeText(text);alert("Product link copied. Now paste and share it.");}
 }
@@ -230,9 +239,10 @@ function admin(){
  <p id="smsg" style="margin:12px 0;color:#555"></p>
  <h3>All Sales:</h3><div id="salelist"></div>
  <hr style="margin:22px 0"><h2>Add Product</h2>
- <input id="pname" placeholder="Product Name - ex: Grey Baggy Winter Track Pant">
+ <input id="pname" placeholder="Product Name - ex: Light Blue Baggy Thrifted Jeans - Waist 30">
  <select id="pcat"><option>Track Pant</option><option>T-Shirt</option><option>Shirt</option><option>Jeans</option><option>Hoodie</option><option>Thrifted</option><option>Accessories</option></select>
- <input id="pprice" type="number" placeholder="Price - ex: 559">
+ <input id="pprice" type="number" placeholder="Selling Price - ex: 499">
+ <input id="pmrp" type="number" placeholder="MRP Kaata Hua Price - ex: 1499 (khali chhod sakte ho)">
  <label>Photo 1 (Front):</label><input id="pimg" type="file" accept="image/*">
  <label>Photo 2 (Back) - hai to lagao:</label><input id="pimg2" type="file" accept="image/*">
  <button id="addbtn" onclick="addProduct()">+ Add Product</button>
@@ -283,7 +293,7 @@ function saveToken(){localStorage.setItem("zxr_token",document.getElementById("t
 function msg(t){document.getElementById("msg").innerText=t;}
 function showList(){
  document.getElementById("list").innerHTML=products.length?products.map((p,i)=>`
- <div class="row"><img src="${p.img}"><div style="flex:1"><b>${p.name}</b><br>Rs.${p.price} - ${p.cat} - ${p.stock?"In Stock":"Out of Stock"}</div>
+ <div class="row"><img src="${p.img}"><div style="flex:1"><b>${p.name}</b><br>${p.mrp?"<s>Rs."+p.mrp+"</s> ":""}Rs.${p.price} - ${p.cat} - ${p.stock?"In Stock":"Out of Stock"}</div>
  <button onclick="toggleStock(${i})">${p.stock?"Out Karo":"In Karo"}</button>
  <button style="background:#c00" onclick="del(${i})">X</button></div>`).join(""):"<p style='color:#777;margin:10px 0'>No products yet.</p>";
 }
@@ -310,16 +320,16 @@ async function uploadPhoto(f){
 }
 async function addProduct(){
  try{
-  let n=pname.value.trim(),c=pcat.value,pr=pprice.value,f=pimg.files[0],f2=pimg2.files[0];
+  let n=pname.value.trim(),c=pcat.value,pr=pprice.value,mr=pmrp.value,f=pimg.files[0],f2=pimg2.files[0];
   if(!n||!pr||!f){alert("Fill Name, Price and Photo 1");return;}
   addbtn.disabled=true;msg("Uploading photo 1, please wait...");
   let path=await uploadPhoto(f);
   let path2="";
   if(f2){msg("Uploading photo 2, please wait...");path2=await uploadPhoto(f2);}
-  products.unshift({name:n,cat:c,price:Number(pr),img:path,img2:path2,stock:true});
+  products.unshift({name:n,cat:c,price:Number(pr),mrp:mr?Number(mr):0,img:path,img2:path2,stock:true});
   msg("Saving product...");await saveProducts();showList();
   msg("Done! It will show on website in 1-2 minutes");
-  pname.value=pprice.value=pimg.value=pimg2.value="";
+  pname.value=pprice.value=pmrp.value=pimg.value=pimg2.value="";
  }catch(e){msg("Error: "+e);}
  addbtn.disabled=false;
 }
