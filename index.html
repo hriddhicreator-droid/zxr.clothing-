@@ -1,7 +1,18 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ZXR CLOTHING</title>
+<title>ZXR CLOTHING - zxr.clothing | Track Pant, T-Shirt, Hoodie Online</title>
+<meta name="description" content="ZXR CLOTHING (zxr.clothing) - Baggy Track Pant, T-Shirt, Shirt, Jeans, Hoodie online. COD Available, Pan India Delivery. Order on WhatsApp 8414956363">
+<meta name="keywords" content="zxr clothing, zxr.clothing, ZXR, baggy track pant, track pant online, tshirt, hoodie, clothing store">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://hriddhicreator-droid.github.io/zxr.clothing-/">
+<meta property="og:title" content="ZXR CLOTHING - zxr.clothing">
+<meta property="og:description" content="Baggy Track Pant, T-Shirt, Hoodie. COD Available, Pan India Delivery.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hriddhicreator-droid.github.io/zxr.clothing-/">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Store","name":"ZXR CLOTHING","alternateName":"zxr.clothing","url":"https://hriddhicreator-droid.github.io/zxr.clothing-/","telephone":"+918414956363"}
+</script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
 body{background:#f4f4f4;color:#000;padding-bottom:74px}
@@ -71,7 +82,7 @@ footer b{color:#fff;letter-spacing:6px;font-size:22px}
 </style></head><body>
 <div id="app"></div>
 <script>
-const OWNER="hriddhicreator-droid",REPO="zxr.clothing-",PASS="zxr123",WA="918414956363",BANNER="IMG-20261223-WA6868.jpg",NTFY="zxr8414956363orders";
+const OWNER="hriddhicreator-droid",REPO="zxr.clothing-",PASS="zxr123",WA="918414956363",BANNER="IMG-20261223-WA6868.jpg";
 const CATS=["All","Track Pant","T-Shirt","Shirt","Jeans","Hoodie","Thrifted","Accessories"];
 let filter="All",query="",cart=[],products=[],sales=[],orderItems=[],discount=0;
 async function load(){
@@ -168,7 +179,7 @@ function showOrderForm(){
  <div class="formbox"><button class="back" onclick="shop()">← Back</button>
   <h2>DELIVERY DETAILS</h2>
   <div class="summary"><b>Your Order:</b><br>${orderItems.map(i=>i.n+" - Rs."+i.p).join("<br>")}<br><b>Total: Rs.<span id="finaltotal">${total}</span></b></div>
-  <label>Coupon Code</label><input id="ccoupon" placeholder="Coupon hai to likho">
+  <label>Coupon Code</label><input id="ccoupon" placeholder="Enter coupon code">
   <p id="cmsg" style="font-weight:bold;margin:6px 0"></p>
   <button style="background:#fff;color:#000;border:1.5px solid #000;margin-bottom:14px" onclick="applyCoupon()">Apply Coupon</button>
   <label>Customer Name *</label><input id="cname" placeholder="Full name">
@@ -184,8 +195,8 @@ function showOrderForm(){
 function applyCoupon(){
  let code=document.getElementById("ccoupon").value.trim().toUpperCase();
  let subtotal=orderItems.reduce((s,i)=>s+i.p,0);
- if(code==="TANMOY30"){discount=30;document.getElementById("cmsg").style.color="green";document.getElementById("cmsg").innerText="Coupon lag gaya, Rs.30 kam ho gaya";}
- else{discount=0;document.getElementById("cmsg").style.color="red";document.getElementById("cmsg").innerText="Ye coupon galat hai";}
+ if(code==="TANMOY30"){discount=30;document.getElementById("cmsg").style.color="green";document.getElementById("cmsg").innerText="Coupon applied! Rs.30 OFF";}
+ else{discount=0;document.getElementById("cmsg").style.color="red";document.getElementById("cmsg").innerText="Invalid coupon code";}
  document.getElementById("finaltotal").innerText=Math.max(0,subtotal-discount);
 }
 function sendOrder(){
@@ -194,12 +205,6 @@ function sendOrder(){
  if(v("ccoupon").toUpperCase()==="TANMOY30")discount=30;else discount=0;
  let subtotal=orderItems.reduce((s,i)=>s+i.p,0);
  let total=Math.max(0,subtotal-discount);
- let items=orderItems.map(i=>i.n+" - Rs."+i.p).join(", ");
- try{
-  fetch("https://ntfy.sh/"+NTFY,{method:"POST",keepalive:true,
-   headers:{"Title":"New Order - ZXR CLOTHING","Priority":"high","Tags":"shopping_bags,bell"},
-   body:items+"\nTotal: Rs."+total+(discount?" (TANMOY30 coupon)":"")+"\nCustomer: "+v("cname")+", "+v("ccity")+"\nPhone: "+v("cphone")});
- }catch(e){}
  let msg="Hi ZXR CLOTHING! I want to order:\n\n"+orderItems.map(i=>i.n+" - Rs."+i.p).join("\n")+
  "\n\nSubtotal: Rs."+subtotal+"\nCoupon: "+(discount?"TANMOY30 - Rs.30 OFF":"No coupon")+"\nTotal: Rs."+total+
  "\n\n--- Customer Details ---\nName: "+v("cname")+"\nHouse No.: "+v("chouse")+"\nAddress: "+v("caddress")+
@@ -213,7 +218,6 @@ function admin(){
  <div class="admin"><h2>ZXR CLOTHING Admin</h2>
  <input id="token" type="password" placeholder="Paste GitHub Token here" value="${localStorage.getItem("zxr_token")||""}">
  <button onclick="saveToken()">Save Token</button>
- <button style="background:#fff;color:#000;border:1.5px solid #000;margin-top:8px" onclick="testBell()">Test Order Bell</button>
  <hr style="margin:22px 0"><h2>📊 Sales Dashboard</h2><div id="dashboard"></div>
  <label>From Date</label><input id="fromdate" type="date">
  <label>To Date</label><input id="todate" type="date">
@@ -229,9 +233,9 @@ function admin(){
  <hr style="margin:22px 0"><h2>Add Product</h2>
  <input id="pname" placeholder="Product Name">
  <select id="pcat"><option>Track Pant</option><option>T-Shirt</option><option>Shirt</option><option>Jeans</option><option>Hoodie</option><option>Thrifted</option><option>Accessories</option></select>
- <label>MRP (kata hua rate)</label>
+ <label>MRP</label>
  <input id="pmrp" type="number" placeholder="MRP - ex: 999">
- <label>Final Price (customer dega)</label>
+ <label>Final Price</label>
  <input id="pprice" type="number" placeholder="Final Price - ex: 559">
  <label>Photo 1 (Front):</label><input id="pimg" type="file" accept="image/*">
  <label>Photo 2 (Back):</label><input id="pimg2" type="file" accept="image/*">
@@ -240,12 +244,6 @@ function admin(){
  <h3>Your Products:</h3><div id="list"></div>
  <button style="background:#fff;color:#000;border:1.5px solid #000;margin-top:18px" onclick="location.href=location.pathname">View Website</button></div>`;
  showList();showSales();
-}
-async function testBell(){
- try{
-  await fetch("https://ntfy.sh/"+NTFY,{method:"POST",headers:{"Title":"Test - ZXR CLOTHING","Priority":"high","Tags":"bell"},body:"Ghanti test hai bhai, order aane pe aisa hi bajega"});
-  alert("Bhej diya, ntfy app me notification aaya kya dekho");
- }catch(e){alert("Error: "+e);}
 }
 function totalOf(list){return list.reduce((s,x)=>s+Number(x.price),0);}
 function showSales(){
@@ -259,88 +257,4 @@ function showSales(){
  <div class="stat"><small>This Month</small><h3>Rs.${totalOf(m)}</h3><small>${m.length} orders</small></div>
  <div class="stat"><small>Total Revenue</small><h3>Rs.${totalOf(sales)}</h3><small>${sales.length} orders</small></div></div>`;
  let f=document.getElementById("fromdate").value,to=document.getElementById("todate").value;
- if(f&&to){let r=sales.filter(s=>s.date>=f&&s.date<=to),box=document.getElementById("rangeresult");box.style.display="block";box.innerHTML=`<b>${f} to ${to}</b><br>Revenue: <b>Rs.${totalOf(r)}</b><br>Orders: ${r.length}`;}
- document.getElementById("salelist").innerHTML=sales.length?[...sales].reverse().map((s,i)=>`
- <div class="row"><div style="flex:1"><b>${s.name}</b><br>Rs.${s.price} - ${s.date}</div>
- <button style="background:#c00" onclick="delSale(${sales.length-1-i})">X</button></div>`).join(""):"<p style='color:#777;margin:10px 0'>No sales yet.</p>";
-}
-async function saveSales(){
- let sha=null;
- try{sha=(await gh("sales.json","GET")).sha;}catch(e){if(!String(e).includes("404"))throw e;}
- let content=btoa(unescape(encodeURIComponent(JSON.stringify(sales,null,2))));
- await gh("sales.json","PUT",{message:"Update sales",content:content,sha:sha||undefined});
-}
-async function addSale(){
- try{
-  let n=sname.value.trim(),p=sprice.value,d=sdate.value;
-  if(!n||!p||!d){alert("Product, Amount aur Date bharo");return;}
-  salebtn.disabled=true;smsg.innerText="Saving...";
-  sales.push({name:n,price:Number(p),date:d});
-  await saveSales();showSales();smsg.innerText="Sale add ho gayi!";sname.value=sprice.value="";
- }catch(e){smsg.innerText="Error: "+e;}
- salebtn.disabled=false;
-}
-async function delSale(i){if(!confirm("Delete this sale?"))return;try{sales.splice(i,1);await saveSales();showSales();}catch(e){alert("Error: "+e);}}
-function saveToken(){localStorage.setItem("zxr_token",document.getElementById("token").value.trim());msg("Token saved");}
-function msg(t){document.getElementById("msg").innerText=t;}
-function showList(){
- document.getElementById("list").innerHTML=products.length?products.map((p,i)=>`
- <div class="row"><img src="${p.img}"><div style="flex:1"><b>${p.name}</b><br>${p.mrp?"<s>Rs."+p.mrp+"</s> ":""}Rs.${p.price} - ${p.cat} - ${p.stock?"In Stock":"Out of Stock"}</div>
- <button onclick="editPrice(${i})">Edit</button>
- <button onclick="toggleStock(${i})">${p.stock?"Out":"In"}</button>
- <button style="background:#c00" onclick="del(${i})">X</button></div>`).join(""):"<p style='color:#777;margin:10px 0'>No products yet.</p>";
-}
-async function editPrice(i){
- let p=products[i];
- let mr=prompt(p.name+"\nMRP likho (kata hua rate). Nahi chahiye to 0 likho:",p.mrp||"");
- if(mr===null)return;
- let pr=prompt(p.name+"\nFinal Price likho (customer dega):",p.price);
- if(pr===null)return;
- if(!pr||Number(pr)<=0){alert("Sahi final price likho");return;}
- if(mr&&Number(mr)>0&&Number(mr)<=Number(pr)){alert("MRP final price se bada hona chahiye");return;}
- try{
-  msg("Price badal raha hai...");
-  products[i].mrp=mr?Number(mr):0;
-  products[i].price=Number(pr);
-  await saveProducts();showList();msg("Price badal gaya! Website pe 1-2 minute me dikhega");
- }catch(e){msg("Error: "+e);}
-}
-async function gh(path,method,body){
- let token=localStorage.getItem("zxr_token");
- if(!token)throw "First paste and save the token";
- let r=await fetch("https://api.github.com/repos/"+OWNER+"/"+REPO+"/contents/"+path,{
-  method:method,headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json","Content-Type":"application/json"},
-  body:body?JSON.stringify(body):undefined});
- if(!r.ok)throw "GitHub error "+r.status+". Check token";
- return r.status===204?null:r.json();
-}
-async function saveProducts(){
- let sha=null;
- try{sha=(await gh("products.json","GET")).sha;}catch(e){if(!String(e).includes("404"))throw e;}
- let content=btoa(unescape(encodeURIComponent(JSON.stringify(products,null,2))));
- await gh("products.json","PUT",{message:"Update products",content:content,sha:sha||undefined});
-}
-async function uploadPhoto(f){
- let data=await new Promise(res=>{let r=new FileReader();r.onload=()=>res(r.result.split(",")[1]);r.readAsDataURL(f);});
- let path="images/"+Date.now()+"-"+Math.random().toString(36).slice(2,7)+"-"+f.name.replace(/[^a-zA-Z0-9.]/g,"_");
- await gh(path,"PUT",{message:"Add product photo",content:data});
- return path;
-}
-async function addProduct(){
- try{
-  let n=pname.value.trim(),c=pcat.value,pr=pprice.value,mr=pmrp.value,f=pimg.files[0],f2=pimg2.files[0];
-  if(!n||!pr||!f){alert("Fill Name, Final Price and Photo 1");return;}
-  if(mr&&Number(mr)<=Number(pr)){alert("MRP final price se bada hona chahiye");return;}
-  addbtn.disabled=true;msg("Uploading photo 1, please wait...");
-  let path=await uploadPhoto(f);let path2="";
-  if(f2){msg("Uploading photo 2, please wait...");path2=await uploadPhoto(f2);}
-  products.unshift({name:n,cat:c,mrp:mr?Number(mr):0,price:Number(pr),img:path,img2:path2,stock:true});
-  msg("Saving product...");await saveProducts();showList();msg("Done! It will show on website in 1-2 minutes");
-  pname.value=pprice.value=pmrp.value=pimg.value=pimg2.value="";
- }catch(e){msg("Error: "+e);}
- addbtn.disabled=false;
-}
-async function toggleStock(i){try{msg("Saving...");products[i].stock=!products[i].stock;await saveProducts();showList();msg("Done!");}catch(e){msg("Error: "+e);}}
-async function del(i){if(!confirm("Delete this product?"))return;try{msg("Deleting...");products.splice(i,1);await saveProducts();showList();msg("Deleted");}catch(e){msg("Error: "+e);}}
-load();
-</script></body></html>
+ if(f&&to){let r=sales.filter(s=>s.date>=f&&s.date<=to),box=document.getElementById("rangeresult");box.style.display="block";box.innerHTML=`<b>${f} to ${to}</b
