@@ -258,3 +258,95 @@ function showSales(){
  <div class="stat"><small>Total Revenue</small><h3>Rs.${totalOf(sales)}</h3><small>${sales.length} orders</small></div></div>`;
  let f=document.getElementById("fromdate").value,to=document.getElementById("todate").value;
  if(f&&to){let r=sales.filter(s=>s.date>=f&&s.date<=to),box=document.getElementById("rangeresult");box.style.display="block";box.innerHTML=`<b>${f} to ${to}</b
+function shop(){
+ let list=products.map((p,i)=>({...p,i})).filter(p=>(query?(p.name+" "+p.cat).toLowerCase().includes(query.toLowerCase()):(filter==="All"||(p.cat||"").toLowerCase().includes(filter.toLowerCase()))));
+ document.getElementById("app").innerHTML=headerHTML()+`
+ <div id="searchbox" style="display:${query?"block":"none"}"><input id="sinput" placeholder="Search products..." value="${query}" oninput="query=this.value;shop();let i=document.getElementById('sinput');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></div>
+ <div class="mono"><h2>MONOCHROME</h2><p>AW26 COLLECTION - EDITORIAL</p></div>
+ <div class="hero"><img src="${BANNER}"></div>
+ <div class="look"><p>BAGGY TRACK PANT - NEW - NOW LIVE</p>
+ <button onclick="filter='Track Pant';query='';shop()">SHOP THE LOOK →</button></div>
+ <div class="newin" id="newin"><h3>NEW IN</h3><span onclick="filter='All';query='';shop()">VIEW ALL →</span></div>
+ <div class="cats">${CATS.map(c=>`<button class="${c===filter&&!query?"on":""}" onclick="filter='${c}';query='';shop()">${c}</button>`).join("")}</div>
+ <div class="grid">${list.length?list.map(p=>`
+  <div class="card" style="opacity:${p.stock?1:.55}" onclick="showProduct(${p.i})">
+   ${offPercent(p)?`<div class="offbadge">${offPercent(p)}% OFF</div>`:""}
+   <button class="sharebtn" onclick="event.stopPropagation();shareProduct(${p.i})">↗</button>
+   <img src="${p.img}"><div class="info"><h3>${p.name}</h3><p>${p.cat}</p>
+   <div class="price">${priceHTML(p)}</div>
+   ${p.stock?`<button onclick="event.stopPropagation();addCart('${p.name.replace(/'/g,"")}',${p.price})">Add to Bag</button>
+   <button class="wa" onclick="event.stopPropagation();orderOne('${p.name.replace(/'/g,"")}',${p.price})">Order Now</button>`:`<button disabled>Out of Stock</button>`}
+   </div></div>`).join(""):`<div class="empty">Coming Soon</div>`}</div>
+ <div class="strip">COD AVAILABLE • PAN INDIA DELIVERY • EASY ORDER ON WHATSAPP</div>
+ <footer><b>ZXR</b><br><br>WhatsApp us to order<br>8414956363</footer>`+bottomNav();
+}
+function showProduct(i){
+ let p=products[i];if(!p)return shop();window.scrollTo(0,0);
+ document.getElementById("app").innerHTML=headerHTML()+`
+ <div class="detail"><button class="back" onclick="shop()">← Back</button>
+  <div style="position:relative">${offPercent(p)?`<div class="offbadge">${offPercent(p)}% OFF</div>`:""}
+  <img class="main" src="${p.img}"><button class="sharebtn" onclick="shareProduct(${i})">↗</button></div>
+  ${p.img2?`<img class="main" src="${p.img2}" style="margin-top:12px">`:""}
+  <h2 style="margin-top:16px">${p.name}</h2><p style="color:#777;margin:6px 0;letter-spacing:2px;text-transform:uppercase;font-size:12px">${p.cat}</p>
+  <div class="price" style="font-size:26px">${priceHTML(p,true)}</div>
+  ${offPercent(p)?`<p style="color:#666;font-size:12px">MRP ₹${p.mrp} - Inclusive of all taxes</p>`:""}
+  <p style="color:${p.stock?"green":"red"};margin:8px 0;font-weight:bold">${p.stock?"In Stock - COD Available":"Out of Stock"}</p>
+  ${p.stock?`<button onclick="addCart('${p.name.replace(/'/g,"")}',${p.price})">Add to Bag</button>
+  <button class="wa" onclick="orderOne('${p.name.replace(/'/g,"")}',${p.price})">Order Now</button>
+  <button style="background:#fff;color:#000;border:1.5px solid #000;margin-top:6px" onclick="shareProduct(${i})">Share Product</button>`:`<button disabled>Out of Stock</button>`}
+ </div><footer><b>ZXR</b><br><br>WhatsApp us to order<br>8414956363</footer>`+bottomNav();
+}
+async function shareProduct(i){
+ let p=products[i],url=location.origin+location.pathname+"?product="+i;
+ let text=p.name+" - Rs."+p.price+(p.mrp?" (MRP Rs."+p.mrp+")":"")+"\nZXR CLOTHING\n"+url;
+ if(navigator.share){try{await navigator.share({title:p.name,text:text,url:url});}catch(e){}}
+ else{await navigator.clipboard.writeText(text);alert("Product link copied.");}
+}
+function addCart(n,p){cart.push({n,p});alert(n+" added to bag");shop();}
+function orderOne(n,p){orderItems=[{n,p}];discount=0;showOrderForm();}
+function showCart(){
+ if(!document.getElementById("cartbox"))shop();
+ let total=cart.reduce((s,i)=>s+i.p,0);
+ document.getElementById("cartin").innerHTML=`<h2>YOUR BAG</h2><br>`+
+ (cart.length?cart.map((i,x)=>`<div class="row"><div style="flex:1"><b>${i.n}</b><br>₹${i.p}</div><button style="background:#c00" onclick="cart.splice(${x},1);shop();showCart()">X</button></div>`).join("")+
+ `<h3 style="margin:14px 0">Total: ₹${total}</h3><button class="wa" onclick="orderCart()">Order Now</button>`:`<p style="color:#777">Your bag is empty.</p>`)+
+ `<button style="background:#fff;color:#000;border:1.5px solid #000;margin-top:10px" onclick="document.getElementById('cartbox').style.display='none'">Close</button>`;
+ document.getElementById("cartbox").style.display="block";
+}
+function orderCart(){orderItems=[...cart];discount=0;showOrderForm();}
+function showOrderForm(){
+ window.scrollTo(0,0);let total=orderItems.reduce((s,i)=>s+i.p,0);
+ document.getElementById("app").innerHTML=headerHTML()+`
+ <div class="formbox"><button class="back" onclick="shop()">← Back</button><h2>DELIVERY DETAILS</h2>
+  <div class="summary"><b>Your Order:</b><br>${orderItems.map(i=>i.n+" - Rs."+i.p).join("<br>")}<br><b>Total: Rs.<span id="finaltotal">${total}</span></b></div>
+  <label>Coupon Code</label><input id="ccoupon" placeholder="Enter coupon code">
+  <p id="cmsg" style="font-weight:bold;margin:6px 0"></p>
+  <button style="background:#fff;color:#000;border:1.5px solid #000;margin-bottom:14px" onclick="applyCoupon()">Apply Coupon</button>
+  <label>Customer Name *</label><input id="cname" placeholder="Full name">
+  <label>House No. *</label><input id="chouse" placeholder="House / Flat no.">
+  <label>Full Address *</label><textarea id="caddress" rows="3" placeholder="Road, area, locality"></textarea>
+  <label>Landmark</label><input id="clandmark" placeholder="Near school, shop, etc.">
+  <label>Pincode *</label><input id="cpin" type="number" placeholder="Pincode">
+  <label>City *</label><input id="ccity" placeholder="City">
+  <label>State *</label><input id="cstate" placeholder="State">
+  <label>Phone Number *</label><input id="cphone" type="tel" placeholder="10 digit mobile number">
+  <button class="wa" onclick="sendOrder()">Order on WhatsApp</button></div>`+bottomNav();
+}
+function applyCoupon(){
+ let code=document.getElementById("ccoupon").value.trim().toUpperCase();
+ let subtotal=orderItems.reduce((s,i)=>s+i.p,0);
+ if(code==="TANMOY30"){discount=30;cmsg.style.color="green";cmsg.innerText="Coupon applied! Rs.30 OFF";}
+ else{discount=0;cmsg.style.color="red";cmsg.innerText="Invalid coupon code";}
+ document.getElementById("finaltotal").innerText=Math.max(0,subtotal-discount);
+}
+function sendOrder(){
+ let v=id=>document.getElementById(id).value.trim();
+ if(!v("cname")||!v("chouse")||!v("caddress")||!v("cpin")||!v("ccity")||!v("cstate")||!v("cphone")){alert("Please fill all required details");return;}
+ discount=v("ccoupon").toUpperCase()==="TANMOY30"?30:0;
+ let subtotal=orderItems.reduce((s,i)=>s+i.p,0),total=Math.max(0,subtotal-discount);
+ let msg="Hi ZXR CLOTHING! I want to order:\n\n"+orderItems.map(i=>i.n+" - Rs."+i.p).join("\n")+
+ "\n\nSubtotal: Rs."+subtotal+"\nCoupon: "+(discount?"TANMOY30 - Rs.30 OFF":"No coupon")+"\nTotal: Rs."+total+
+ "\n\n--- Customer Details ---\nName: "+v("cname")+"\nHouse No.: "+v("chouse")+"\nAddress: "+v("caddress")+
+ (v("clandmark")?"\nLandmark: "+v("clandmark"):"")+"\nPincode: "+v("cpin")+"\nCity: "+v("ccity")+"\nState: "+v("cstate")+"\nPhone: "+v("cphone");
+ open("https://wa.me/"+WA+"?text="+encodeURIComponent(msg));
+  }
