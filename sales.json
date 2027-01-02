@@ -3,5 +3,10 @@
     "name": "Full layering set",
     "price": 1850,
     "date": "2027-01-02"
+  },
+  {
+    "name": "Jacket",
+    "price": 690,
+    "date": "2027-01-02"
   }
 ]
