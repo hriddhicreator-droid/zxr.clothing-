@@ -23,5 +23,10 @@
     "name": "Boots",
     "price": 490,
     "date": "2027-01-02"
+  },
+  {
+    "name": "Henley",
+    "price": 369,
+    "date": "2027-01-02"
   }
 ]
