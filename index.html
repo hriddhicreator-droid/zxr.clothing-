@@ -32,10 +32,13 @@ header h1{font-size:21px;letter-spacing:2px;font-weight:900}
 .card{cursor:pointer;position:relative}
 .card img{width:100%;height:210px;object-fit:cover;display:block;background:#e7e7e7}
 .sharebtn{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;background:#fff;color:#000;padding:0;font-size:16px;border:1px solid #ddd;z-index:2}
+.offbadge{position:absolute;top:8px;left:8px;background:#000;color:#fff;font-size:10px;font-weight:bold;padding:5px 8px;border-radius:3px;z-index:2;letter-spacing:1px}
 .info{padding:10px 2px;text-align:center}
 .info h3{font-size:13px;text-transform:uppercase}
 .info p{color:#888;font-size:10px;margin:3px 0;letter-spacing:2px;text-transform:uppercase}
 .price{font-weight:bold;font-size:14px;margin:4px 0 8px}
+.mrp{color:#999;text-decoration:line-through;font-weight:normal;font-size:12px;margin-right:5px}
+.off{color:green;font-size:11px;font-weight:bold;margin-left:5px}
 button{width:100%;padding:11px;border:0;border-radius:4px;background:#000;color:#fff;font-weight:bold;cursor:pointer;letter-spacing:1px;text-transform:uppercase;font-size:11px}
 button.wa{margin-top:6px}
 .card button:not(.sharebtn):not(.wa){background:#fff;color:#000;border:1.5px solid #000}
@@ -68,46 +71,22 @@ footer b{color:#fff;letter-spacing:6px;font-size:22px}
 </style></head><body>
 <div id="app"></div>
 <script>
-const OWNER="hriddhicreator-droid",REPO="zxr.clothing-",PASS="zxr123",WA="918414956363",BANNER="IMG-20261223-WA6868.jpg";
+const OWNER="hriddhicreator-droid",REPO="zxr.clothing-",PASS="zxr123",WA="918414956363",BANNER="IMG-20261223-WA6868.jpg",NTFY="zxr8414956363orders";
 const CATS=["All","Track Pant","T-Shirt","Shirt","Jeans","Hoodie","Thrifted","Accessories"];
-let filter="All",query="",cart=[],products=[],sales=[],orderItems=[],discount=0,tanmoy=[];
+let filter="All",query="",cart=[],products=[],sales=[],orderItems=[],discount=0;
 async function load(){
  try{let r=await fetch("products.json?t="+Date.now());if(r.ok)products=await r.json();}catch(e){}
  try{let r=await fetch("sales.json?t="+Date.now());if(r.ok)sales=await r.json();}catch(e){}
- try{let r=await fetch("tanmoy.json?t="+Date.now());if(r.ok)tanmoy=await r.json();}catch(e){}
- if(location.search.includes("tanmoy")){tanmoyDash();return;}
  if(location.search.includes("admin")){admin();return;}
  let pid=new URLSearchParams(location.search).get("product");
  if(pid!==null && products[pid]){showProduct(+pid);return;}
  shop();
 }
-function tanmoyStatus(o){
- if(!o.delivery)return{txt:"Delivery baki hai",pakka:false};
- let d=new Date(o.delivery);d.setDate(d.getDate()+7);
- let today=new Date();today.setHours(0,0,0,0);
- if(today>=d)return{txt:"Commission pakka",pakka:true,date:d.toISOString().slice(0,10)};
- let days=Math.ceil((d-today)/864e5);
- return{txt:"Return period chal raha hai, "+days+" din baki",pakka:false,date:d.toISOString().slice(0,10)};
-}
-function tanmoyDash(){
- if(prompt("Tanmoy Dashboard Password:")!=="tanmoy30"){alert("Wrong Password!");location.href=location.pathname;return;}
- let pakka=tanmoy.filter(o=>tanmoyStatus(o).pakka);
- let waiting=tanmoy.filter(o=>!tanmoyStatus(o).pakka);
- document.getElementById("app").innerHTML=`
- <div class="admin"><h2>TANMOY DASHBOARD</h2>
- <p style="color:#666;margin:8px 0">Coupon: TANMOY30, Har order pe Rs.30</p>
- <div class="stats">
- <div class="stat"><small>Pakka Commission</small><h3>Rs.${pakka.length*30}</h3><small>${pakka.length} orders</small></div>
- <div class="stat"><small>Waiting Commission</small><h3>Rs.${waiting.length*30}</h3><small>${waiting.length} orders</small></div>
- <div class="stat"><small>Total Orders</small><h3>${tanmoy.length}</h3><small>TANMOY30 se</small></div>
- <div class="stat"><small>Total Commission</small><h3>Rs.${tanmoy.length*30}</h3><small>Pakka + Waiting</small></div></div>
- <h3 style="margin:18px 0 8px">Mere Orders:</h3>
- ${tanmoy.length?[...tanmoy].reverse().map(o=>{let s=tanmoyStatus(o);return `
- <div class="row"><div style="flex:1"><b>${o.name}</b><br>Rs.${o.price} - Order: ${o.date}<br>
- Delivery: ${o.delivery||"Abhi nahi hua"}<br>
- <span style="color:${s.pakka?"green":"#b36b00"};font-weight:bold">${s.txt}${s.date?" - Pakka date: "+s.date:""}</span><br>
- Commission: <b>Rs.30</b></div></div>`}).join(""):"<p style='color:#777'>Abhi koi order nahi hai.</p>"}
- <button style="background:#fff;color:#000;border:1.5px solid #000;margin-top:18px" onclick="location.href=location.pathname">View Website</button></div>`;
+function offPercent(p){return p.mrp&&p.mrp>p.price?Math.round((p.mrp-p.price)/p.mrp*100):0;}
+function priceHTML(p,big){
+ let off=offPercent(p);
+ if(off)return `<span class="mrp" style="${big?"font-size:18px":""}">₹${p.mrp}</span>₹${p.price}<span class="off" style="${big?"font-size:15px":""}">${off}% OFF</span>`;
+ return `₹${p.price}`;
 }
 function openSearch(){shop();setTimeout(()=>{let b=document.getElementById('searchbox');b.style.display='block';document.getElementById('sinput').focus();window.scrollTo(0,0)},50)}
 function headerHTML(){
@@ -137,9 +116,10 @@ function shop(){
  <div class="cats">${CATS.map(c=>`<button class="${c===filter&&!query?"on":""}" onclick="filter='${c}';query='';shop()">${c}</button>`).join("")}</div>
  <div class="grid">${list.length?list.map(p=>`
   <div class="card" style="opacity:${p.stock?1:.55}" onclick="showProduct(${p.i})">
+   ${offPercent(p)?`<div class="offbadge">${offPercent(p)}% OFF</div>`:""}
    <button class="sharebtn" onclick="event.stopPropagation();shareProduct(${p.i})">↗</button>
    <img src="${p.img}"><div class="info"><h3>${p.name}</h3><p>${p.cat}</p>
-   <div class="price">₹${p.price}</div>
+   <div class="price">${priceHTML(p)}</div>
    ${p.stock?`<button onclick="event.stopPropagation();addCart('${p.name.replace(/'/g,"")}',${p.price})">Add to Bag</button>
    <button class="wa" onclick="event.stopPropagation();orderOne('${p.name.replace(/'/g,"")}',${p.price})">Order Now</button>`:`<button disabled>Out of Stock</button>`}
    </div></div>`).join(""):`<div class="empty">Coming Soon</div>`}</div>
@@ -150,11 +130,14 @@ function showProduct(i){
  let p=products[i];if(!p)return shop();window.scrollTo(0,0);
  document.getElementById("app").innerHTML=headerHTML()+`
  <div class="detail"><button class="back" onclick="shop()">← Back</button>
-  <div style="position:relative"><img class="main" src="${p.img}">
+  <div style="position:relative">
+  ${offPercent(p)?`<div class="offbadge">${offPercent(p)}% OFF</div>`:""}
+  <img class="main" src="${p.img}">
   <button class="sharebtn" onclick="shareProduct(${i})">↗</button></div>
   ${p.img2?`<img class="main" src="${p.img2}" style="margin-top:12px">`:""}
   <h2 style="margin-top:16px">${p.name}</h2><p style="color:#777;margin:6px 0;letter-spacing:2px;text-transform:uppercase;font-size:12px">${p.cat}</p>
-  <div class="price" style="font-size:26px">₹${p.price}</div>
+  <div class="price" style="font-size:26px">${priceHTML(p,true)}</div>
+  ${offPercent(p)?`<p style="color:#666;font-size:12px">MRP ₹${p.mrp} - Inclusive of all taxes</p>`:""}
   <p style="color:${p.stock?"green":"red"};margin:8px 0;font-weight:bold">${p.stock?"In Stock - COD Available":"Out of Stock"}</p>
   ${p.stock?`<button onclick="addCart('${p.name.replace(/'/g,"")}',${p.price})">Add to Bag</button>
   <button class="wa" onclick="orderOne('${p.name.replace(/'/g,"")}',${p.price})">Order Now</button>
@@ -163,7 +146,7 @@ function showProduct(i){
 }
 async function shareProduct(i){
  let p=products[i],url=location.origin+location.pathname+"?product="+i;
- let text=p.name+" - Rs."+p.price+"\nZXR CLOTHING\n"+url;
+ let text=p.name+" - Rs."+p.price+(p.mrp?" (MRP Rs."+p.mrp+")":"")+"\nZXR CLOTHING\n"+url;
  if(navigator.share){try{await navigator.share({title:p.name,text:text,url:url});}catch(e){}}
  else{await navigator.clipboard.writeText(text);alert("Product link copied. Now paste and share it.");}
 }
@@ -211,6 +194,12 @@ function sendOrder(){
  if(v("ccoupon").toUpperCase()==="TANMOY30")discount=30;else discount=0;
  let subtotal=orderItems.reduce((s,i)=>s+i.p,0);
  let total=Math.max(0,subtotal-discount);
+ let items=orderItems.map(i=>i.n+" - Rs."+i.p).join(", ");
+ try{
+  fetch("https://ntfy.sh/"+NTFY,{method:"POST",keepalive:true,
+   headers:{"Title":"New Order - ZXR CLOTHING","Priority":"high","Tags":"shopping_bags,bell"},
+   body:items+"\nTotal: Rs."+total+(discount?" (TANMOY30 coupon)":"")+"\nCustomer: "+v("cname")+", "+v("ccity")+"\nPhone: "+v("cphone")});
+ }catch(e){}
  let msg="Hi ZXR CLOTHING! I want to order:\n\n"+orderItems.map(i=>i.n+" - Rs."+i.p).join("\n")+
  "\n\nSubtotal: Rs."+subtotal+"\nCoupon: "+(discount?"TANMOY30 - Rs.30 OFF":"No coupon")+"\nTotal: Rs."+total+
  "\n\n--- Customer Details ---\nName: "+v("cname")+"\nHouse No.: "+v("chouse")+"\nAddress: "+v("caddress")+
@@ -224,15 +213,7 @@ function admin(){
  <div class="admin"><h2>ZXR CLOTHING Admin</h2>
  <input id="token" type="password" placeholder="Paste GitHub Token here" value="${localStorage.getItem("zxr_token")||""}">
  <button onclick="saveToken()">Save Token</button>
- <hr style="margin:22px 0"><h2>Tanmoy Orders</h2>
- <p style="color:#666;margin:6px 0">TANMOY30 wala order aaye to yahan add karo. Delivery ho jaye tab delivery date dalo, uske 7 din baad commission pakka hoga.</p>
- <input id="tname" placeholder="Product Name">
- <input id="tprice" type="number" placeholder="Amount - ex: 529">
- <label>Order Date</label><input id="tdate" type="date" value="${today}">
- <label>Delivery Date (delivery ho gayi hai to)</label><input id="tdelivery" type="date">
- <button id="tbtn" onclick="addTanmoy()">+ Add Tanmoy Order</button>
- <p id="tmsg" style="margin:12px 0;color:#555"></p>
- <div id="tlist"></div>
+ <button style="background:#fff;color:#000;border:1.5px solid #000;margin-top:8px" onclick="testBell()">Test Order Bell</button>
  <hr style="margin:22px 0"><h2>📊 Sales Dashboard</h2><div id="dashboard"></div>
  <label>From Date</label><input id="fromdate" type="date">
  <label>To Date</label><input id="todate" type="date">
@@ -248,41 +229,24 @@ function admin(){
  <hr style="margin:22px 0"><h2>Add Product</h2>
  <input id="pname" placeholder="Product Name">
  <select id="pcat"><option>Track Pant</option><option>T-Shirt</option><option>Shirt</option><option>Jeans</option><option>Hoodie</option><option>Thrifted</option><option>Accessories</option></select>
- <input id="pprice" type="number" placeholder="Price - ex: 559">
+ <label>MRP (kata hua rate)</label>
+ <input id="pmrp" type="number" placeholder="MRP - ex: 999">
+ <label>Final Price (customer dega)</label>
+ <input id="pprice" type="number" placeholder="Final Price - ex: 559">
  <label>Photo 1 (Front):</label><input id="pimg" type="file" accept="image/*">
  <label>Photo 2 (Back):</label><input id="pimg2" type="file" accept="image/*">
  <button id="addbtn" onclick="addProduct()">+ Add Product</button>
  <p id="msg" style="margin:12px 0;color:#555"></p>
  <h3>Your Products:</h3><div id="list"></div>
  <button style="background:#fff;color:#000;border:1.5px solid #000;margin-top:18px" onclick="location.href=location.pathname">View Website</button></div>`;
- showList();showSales();showTanmoy();
+ showList();showSales();
 }
-function showTanmoy(){
- document.getElementById("tlist").innerHTML=tanmoy.length?[...tanmoy].reverse().map((o,i)=>{let real=tanmoy.length-1-i;let s=tanmoyStatus(o);return `
- <div class="row"><div style="flex:1"><b>${o.name}</b><br>Rs.${o.price} - Order: ${o.date}<br>Delivery: ${o.delivery||"Baki hai"}<br>${s.txt}</div>
- ${o.delivery?"":`<button onclick="markDelivered(${real})">Delivered</button>`}
- <button style="background:#c00" onclick="delTanmoy(${real})">X</button></div>`}).join(""):"<p style='color:#777'>No Tanmoy orders yet.</p>";
-}
-async function saveTanmoy(){
- let sha=null;
- try{sha=(await gh("tanmoy.json","GET")).sha;}catch(e){if(!String(e).includes("404"))throw e;}
- let content=btoa(unescape(encodeURIComponent(JSON.stringify(tanmoy,null,2))));
- await gh("tanmoy.json","PUT",{message:"Update tanmoy orders",content:content,sha:sha||undefined});
-}
-async function addTanmoy(){
+async function testBell(){
  try{
-  if(!tname.value.trim()||!tprice.value||!tdate.value){alert("Product, Amount aur Order Date bharo");return;}
-  tbtn.disabled=true;tmsg.innerText="Saving...";
-  tanmoy.push({name:tname.value.trim(),price:Number(tprice.value),date:tdate.value,delivery:tdelivery.value||""});
-  await saveTanmoy();showTanmoy();tmsg.innerText="Tanmoy order add ho gaya!";
-  tname.value=tprice.value=tdelivery.value="";
- }catch(e){tmsg.innerText="Error: "+e;}
- tbtn.disabled=false;
+  await fetch("https://ntfy.sh/"+NTFY,{method:"POST",headers:{"Title":"Test - ZXR CLOTHING","Priority":"high","Tags":"bell"},body:"Ghanti test hai bhai, order aane pe aisa hi bajega"});
+  alert("Bhej diya, ntfy app me notification aaya kya dekho");
+ }catch(e){alert("Error: "+e);}
 }
-async function markDelivered(i){
- try{tanmoy[i].delivery=new Date().toISOString().slice(0,10);tmsg.innerText="Saving...";await saveTanmoy();showTanmoy();tmsg.innerText="Delivery date lag gayi, 7 din baad commission pakka hoga.";}catch(e){alert("Error: "+e);}
-}
-async function delTanmoy(i){if(!confirm("Delete this order?"))return;try{tanmoy.splice(i,1);await saveTanmoy();showTanmoy();}catch(e){alert("Error: "+e);}}
 function totalOf(list){return list.reduce((s,x)=>s+Number(x.price),0);}
 function showSales(){
  let now=new Date(),today=now.toISOString().slice(0,10);
@@ -321,9 +285,25 @@ function saveToken(){localStorage.setItem("zxr_token",document.getElementById("t
 function msg(t){document.getElementById("msg").innerText=t;}
 function showList(){
  document.getElementById("list").innerHTML=products.length?products.map((p,i)=>`
- <div class="row"><img src="${p.img}"><div style="flex:1"><b>${p.name}</b><br>Rs.${p.price} - ${p.cat} - ${p.stock?"In Stock":"Out of Stock"}</div>
- <button onclick="toggleStock(${i})">${p.stock?"Out Karo":"In Karo"}</button>
+ <div class="row"><img src="${p.img}"><div style="flex:1"><b>${p.name}</b><br>${p.mrp?"<s>Rs."+p.mrp+"</s> ":""}Rs.${p.price} - ${p.cat} - ${p.stock?"In Stock":"Out of Stock"}</div>
+ <button onclick="editPrice(${i})">Edit</button>
+ <button onclick="toggleStock(${i})">${p.stock?"Out":"In"}</button>
  <button style="background:#c00" onclick="del(${i})">X</button></div>`).join(""):"<p style='color:#777;margin:10px 0'>No products yet.</p>";
+}
+async function editPrice(i){
+ let p=products[i];
+ let mr=prompt(p.name+"\nMRP likho (kata hua rate). Nahi chahiye to 0 likho:",p.mrp||"");
+ if(mr===null)return;
+ let pr=prompt(p.name+"\nFinal Price likho (customer dega):",p.price);
+ if(pr===null)return;
+ if(!pr||Number(pr)<=0){alert("Sahi final price likho");return;}
+ if(mr&&Number(mr)>0&&Number(mr)<=Number(pr)){alert("MRP final price se bada hona chahiye");return;}
+ try{
+  msg("Price badal raha hai...");
+  products[i].mrp=mr?Number(mr):0;
+  products[i].price=Number(pr);
+  await saveProducts();showList();msg("Price badal gaya! Website pe 1-2 minute me dikhega");
+ }catch(e){msg("Error: "+e);}
 }
 async function gh(path,method,body){
  let token=localStorage.getItem("zxr_token");
@@ -348,14 +328,15 @@ async function uploadPhoto(f){
 }
 async function addProduct(){
  try{
-  let n=pname.value.trim(),c=pcat.value,pr=pprice.value,f=pimg.files[0],f2=pimg2.files[0];
-  if(!n||!pr||!f){alert("Fill Name, Price and Photo 1");return;}
+  let n=pname.value.trim(),c=pcat.value,pr=pprice.value,mr=pmrp.value,f=pimg.files[0],f2=pimg2.files[0];
+  if(!n||!pr||!f){alert("Fill Name, Final Price and Photo 1");return;}
+  if(mr&&Number(mr)<=Number(pr)){alert("MRP final price se bada hona chahiye");return;}
   addbtn.disabled=true;msg("Uploading photo 1, please wait...");
   let path=await uploadPhoto(f);let path2="";
   if(f2){msg("Uploading photo 2, please wait...");path2=await uploadPhoto(f2);}
-  products.unshift({name:n,cat:c,price:Number(pr),img:path,img2:path2,stock:true});
+  products.unshift({name:n,cat:c,mrp:mr?Number(mr):0,price:Number(pr),img:path,img2:path2,stock:true});
   msg("Saving product...");await saveProducts();showList();msg("Done! It will show on website in 1-2 minutes");
-  pname.value=pprice.value=pimg.value=pimg2.value="";
+  pname.value=pprice.value=pmrp.value=pimg.value=pimg2.value="";
  }catch(e){msg("Error: "+e);}
  addbtn.disabled=false;
 }
