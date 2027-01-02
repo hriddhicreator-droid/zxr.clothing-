@@ -350,3 +350,116 @@ function sendOrder(){
  (v("clandmark")?"\nLandmark: "+v("clandmark"):"")+"\nPincode: "+v("cpin")+"\nCity: "+v("ccity")+"\nState: "+v("cstate")+"\nPhone: "+v("cphone");
  open("https://wa.me/"+WA+"?text="+encodeURIComponent(msg));
   }
+function admin(){
+ if(prompt("Enter Admin Password:")!==PASS){alert("Wrong Password!");location.href=location.pathname;return;}
+ let today=new Date().toISOString().slice(0,10);
+ document.getElementById("app").innerHTML=`
+ <div class="admin"><h2>ZXR CLOTHING Admin</h2>
+ <input id="token" type="password" placeholder="Paste GitHub Token here" value="${localStorage.getItem("zxr_token")||""}">
+ <button onclick="saveToken()">Save Token</button>
+ <hr style="margin:22px 0"><h2>Sales Dashboard</h2><div id="dashboard"></div>
+ <label>From Date</label><input id="fromdate" type="date">
+ <label>To Date</label><input id="todate" type="date">
+ <button onclick="showSales()">Show Sales</button>
+ <div id="rangeresult" class="summary" style="display:none"></div>
+ <h3 style="margin-top:20px">Add a Sale</h3>
+ <input id="sname" placeholder="Product Name">
+ <input id="sprice" type="number" placeholder="Amount - ex: 559">
+ <input id="sdate" type="date" value="${today}">
+ <button id="salebtn" onclick="addSale()">+ Add Sale</button>
+ <p id="smsg" style="margin:12px 0;color:#555"></p>
+ <h3>All Sales:</h3><div id="salelist"></div>
+ <hr style="margin:22px 0"><h2>Add Product</h2>
+ <input id="pname" placeholder="Product Name">
+ <select id="pcat"><option>Track Pant</option><option>T-Shirt</option><option>Shirt</option><option>Jeans</option><option>Hoodie</option><option>Thrifted</option><option>Accessories</option></select>
+ <label>MRP</label><input id="pmrp" type="number" placeholder="MRP - ex: 999">
+ <label>Final Price</label><input id="pprice" type="number" placeholder="Final Price - ex: 559">
+ <label>Photo 1 (Front):</label><input id="pimg" type="file" accept="image/*">
+ <label>Photo 2 (Back):</label><input id="pimg2" type="file" accept="image/*">
+ <button id="addbtn" onclick="addProduct()">+ Add Product</button>
+ <p id="msg" style="margin:12px 0;color:#555"></p>
+ <h3>Your Products:</h3><div id="list"></div>
+ <button style="background:#fff;color:#000;border:1.5px solid #000;margin-top:18px" onclick="location.href=location.pathname">View Website</button></div>`;
+ showList();showSales();
+}
+function totalOf(l){return l.reduce((s,x)=>s+Number(x.price),0);}
+function showSales(){
+ let now=new Date(),today=now.toISOString().slice(0,10);
+ let week=new Date(now-6*864e5).toISOString().slice(0,10),month=today.slice(0,8)+"01";
+ let t=sales.filter(s=>s.date===today),w=sales.filter(s=>s.date>=week&&s.date<=today),m=sales.filter(s=>s.date>=month&&s.date<=today);
+ dashboard.innerHTML=`<div class="stats">
+ <div class="stat"><small>Today Revenue</small><h3>Rs.${totalOf(t)}</h3><small>${t.length} orders</small></div>
+ <div class="stat"><small>Last 7 Days</small><h3>Rs.${totalOf(w)}</h3><small>${w.length} orders</small></div>
+ <div class="stat"><small>This Month</small><h3>Rs.${totalOf(m)}</h3><small>${m.length} orders</small></div>
+ <div class="stat"><small>Total Revenue</small><h3>Rs.${totalOf(sales)}</h3><small>${sales.length} orders</small></div></div>`;
+ let f=fromdate.value,to=todate.value;
+ if(f&&to){let r=sales.filter(s=>s.date>=f&&s.date<=to);rangeresult.style.display="block";rangeresult.innerHTML=`<b>${f} to ${to}</b><br>Revenue: <b>Rs.${totalOf(r)}</b><br>Orders: ${r.length}`;}
+ salelist.innerHTML=sales.length?[...sales].reverse().map((s,i)=>`<div class="row"><div style="flex:1"><b>${s.name}</b><br>Rs.${s.price} - ${s.date}</div><button style="background:#c00" onclick="delSale(${sales.length-1-i})">X</button></div>`).join(""):"<p style='color:#777'>No sales yet.</p>";
+}
+async function saveJSON(file,data){
+ let sha=null;
+ try{sha=(await gh(file,"GET")).sha;}catch(e){if(!String(e).includes("404"))throw e;}
+ await gh(file,"PUT",{message:"Update "+file,content:btoa(unescape(encodeURIComponent(JSON.stringify(data,null,2)))),sha:sha||undefined});
+}
+async function addSale(){
+ try{
+  if(!sname.value.trim()||!sprice.value||!sdate.value){alert("Please fill Product, Amount and Date");return;}
+  salebtn.disabled=true;smsg.innerText="Saving...";
+  sales.push({name:sname.value.trim(),price:Number(sprice.value),date:sdate.value});
+  await saveJSON("sales.json",sales);showSales();smsg.innerText="Sale added!";sname.value=sprice.value="";
+ }catch(e){smsg.innerText="Error: "+e;}
+ salebtn.disabled=false;
+}
+async function delSale(i){if(!confirm("Delete this sale?"))return;try{sales.splice(i,1);await saveJSON("sales.json",sales);showSales();}catch(e){alert("Error: "+e);}}
+function saveToken(){localStorage.setItem("zxr_token",token.value.trim());msg("Token saved");}
+function msg(t){document.getElementById("msg").innerText=t;}
+function showList(){
+ list.innerHTML=products.length?products.map((p,i)=>`
+ <div class="row"><img src="${p.img}"><div style="flex:1"><b>${p.name}</b><br>${p.mrp?"<s>Rs."+p.mrp+"</s> ":""}Rs.${p.price} - ${p.cat} - ${p.stock?"In Stock":"Out of Stock"}</div>
+ <button onclick="editPrice(${i})">Edit</button>
+ <button onclick="toggleStock(${i})">${p.stock?"Out":"In"}</button>
+ <button style="background:#c00" onclick="del(${i})">X</button></div>`).join(""):"<p style='color:#777'>No products yet.</p>";
+}
+async function editPrice(i){
+ let p=products[i],mr=prompt(p.name+"\nEnter MRP. Enter 0 for no MRP:",p.mrp||"");
+ if(mr===null)return;
+ let pr=prompt(p.name+"\nEnter Final Price:",p.price);
+ if(pr===null)return;
+ if(!pr||Number(pr)<=0){alert("Please enter a valid final price");return;}
+ if(mr&&Number(mr)>0&&Number(mr)<=Number(pr)){alert("MRP must be higher than final price");return;}
+ try{msg("Updating price...");products[i].mrp=mr?Number(mr):0;products[i].price=Number(pr);
+ await saveJSON("products.json",products);showList();msg("Price updated!");}catch(e){msg("Error: "+e);}
+}
+async function gh(path,method,body){
+ let tk=localStorage.getItem("zxr_token");
+ if(!tk)throw "First paste and save the token";
+ let r=await fetch("https://api.github.com/repos/"+OWNER+"/"+REPO+"/contents/"+path,{
+  method:method,headers:{Authorization:"Bearer "+tk,Accept:"application/vnd.github+json","Content-Type":"application/json"},
+  body:body?JSON.stringify(body):undefined});
+ if(!r.ok)throw "GitHub error "+r.status+". Check token";
+ return r.status===204?null:r.json();
+}
+async function uploadPhoto(f){
+ let data=await new Promise(res=>{let r=new FileReader();r.onload=()=>res(r.result.split(",")[1]);r.readAsDataURL(f);});
+ let path="images/"+Date.now()+"-"+Math.random().toString(36).slice(2,7)+"-"+f.name.replace(/[^a-zA-Z0-9.]/g,"_");
+ await gh(path,"PUT",{message:"Add product photo",content:data});
+ return path;
+}
+async function addProduct(){
+ try{
+  let f=pimg.files[0],f2=pimg2.files[0];
+  if(!pname.value.trim()||!pprice.value||!f){alert("Fill Name, Final Price and Photo 1");return;}
+  if(pmrp.value&&Number(pmrp.value)<=Number(pprice.value)){alert("MRP must be higher than final price");return;}
+  addbtn.disabled=true;msg("Uploading photo 1...");
+  let path=await uploadPhoto(f),path2="";
+  if(f2){msg("Uploading photo 2...");path2=await uploadPhoto(f2);}
+  products.unshift({name:pname.value.trim(),cat:pcat.value,mrp:pmrp.value?Number(pmrp.value):0,price:Number(pprice.value),img:path,img2:path2,stock:true});
+  msg("Saving product...");await saveJSON("products.json",products);showList();msg("Done!");
+  pname.value=pprice.value=pmrp.value=pimg.value=pimg2.value="";
+ }catch(e){msg("Error: "+e);}
+ addbtn.disabled=false;
+}
+async function toggleStock(i){try{msg("Saving...");products[i].stock=!products[i].stock;await saveJSON("products.json",products);showList();msg("Done!");}catch(e){msg("Error: "+e);}}
+async function del(i){if(!confirm("Delete this product?"))return;try{msg("Deleting...");products.splice(i,1);await saveJSON("products.json",products);showList();msg("Deleted");}catch(e){msg("Error: "+e);}}
+load();
+</script></body></html>
