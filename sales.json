@@ -8,5 +8,10 @@
     "name": "Jacket",
     "price": 690,
     "date": "2027-01-02"
+  },
+  {
+    "name": "Henley",
+    "price": 369,
+    "date": "2027-01-02"
   }
 ]
